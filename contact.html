@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Contact Adnan Deals - Get in touch with us for any questions, orders, or support">
+    <meta name="theme-color" content="#1e3a8a">
+    
+    <title>Contact Us - Adnan Deals</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chatbot.css">
+    
+    <style>
+        /* Contact Page Specific Styles */
+        .contact-hero {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .contact-hero h1 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .contact-hero p {
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        .contact-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        
+        .contact-info {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .contact-info h2 {
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .contact-info h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 3px;
+        }
+        
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .info-card:last-child {
+            border-bottom: none;
+        }
+        
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .info-details h4 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        
+        .info-details p, .info-details a {
+            font-size: 16px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .info-details a:hover {
+            color: #f97316;
+        }
+        
+        .contact-form {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .contact-form h2 {
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .contact-form h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 3px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30,58,138,0.3);
+        }
+        
+        .social-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .social-section h3 {
+            font-size: 1.3rem;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+        
+        .social-links-contact {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .social-link {
+            width: 50px;
+            height: 50px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e3a8a;
+            font-size: 22px;
+            transition: all 0.3s;
+        }
+        
+        .social-link:hover {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .map-section {
+            margin-top: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .map-section iframe {
+            width: 100%;
+            height: 350px;
+            border: none;
+        }
+        
+        .hours-section {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .hours-section h3 {
+            font-size: 1.3rem;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+        
+        .hours-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .hour-item {
+            text-align: center;
+        }
+        
+        .hour-item .day {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        
+        .hour-item .time {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .hours-grid {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        .success-message {
+            background: #10b981;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .error-message {
+            background: #ef4444;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-container container">
+            <div class="menu-icon" id="menu-icon">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" class="logo-img" onerror="this.src='https://via.placeholder.com/150x50?text=Adnan+Deals'">
+                <span class="logo-text">Adnan Deals</span>
+            </a>
+            
+            <div class="desktop-search">
+                <div class="search-wrapper">
+                    <input type="text" placeholder="Search products... 🔍" id="desktop-search-input">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <div class="search-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-icon-mobile" id="search-icon-mobile">
+                    <i class="fa-solid fa-search"></i>
+                </div>
+                <div class="cart-icon" id="cart-icon">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="user-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MOBILE SIDEBAR ==================== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="mobile-sidebar" id="mobile-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" onerror="this.src='https://via.placeholder.com/40x40?text=AD'">
+                <h3>Adnan Deals</h3>
+            </div>
+            <i class="fa-solid fa-xmark close-sidebar" id="close-sidebar"></i>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="index.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="about.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>About Us</span>
+            </a>
+            <a href="track-order.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Track Order</span>
+            </a>
+            <a href="contact.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-headset"></i>
+                <span>Contact Us</span>
+            </a>
+            <a href="terms.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Terms & Condition</span>
+            </a>
+            <a href="privacy.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-lock"></i>
+                <span>Privacy Policy</span>
+            </a>
+            <a href="return.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Return Policy</span>
+            </a>
+            <a href="#" class="sidebar-menu-item" id="sidebar-all-products">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>All Products</span>
+            </a>
+            <a href="#" class="sidebar-menu-item">
+                <i class="fa-solid fa-tag"></i>
+                <span>Offers</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-categories">
+            <div class="sidebar-category-title">
+                <i class="fa-solid fa-grid-2"></i> Shop by Category
+            </div>
+            <div id="sidebar-categories-list">
+                <!-- Categories will be injected -->
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div><i class="fa-solid fa-phone"></i> 0332 4046775</div>
+            <div><i class="fa-brands fa-whatsapp"></i> 0332 4046775</div>
+            <div><i class="fa-regular fa-envelope"></i> adnansdeals@gmail.com</div>
+            <hr style="margin: 10px 0; border-color: #e2e8f0;">
+            <div><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</div>
+            <div><i class="fa-solid fa-user"></i> Naveed Ullah</div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle Button -->
+<button class="dark-mode-toggle" id="dark-mode-toggle">
+    <i class="fa-solid fa-moon"></i>
+</button>
+
+<!-- Chatbot Button -->
+<div class="chatbot-button" id="chatbot-button">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/923324046775?text=Assalamu%20Alaikum!..." 
+   class="whatsapp-float" target="_blank">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+    <!-- ==================== CONTACT HERO ==================== -->
+    <section class="contact-hero">
+        <h1><i class="fa-solid fa-envelope"></i> Contact Us</h1>
+        <p>Have questions? We're here to help! Reach out to us anytime.</p>
+    </section>
+
+    <!-- ==================== CONTENT CONTAINER ==================== -->
+    <div class="contact-container">
+        
+        <!-- Contact Grid -->
+        <div class="contact-grid">
+            
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <h2><i class="fa-solid fa-address-card"></i> Get in Touch</h2>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                    <div class="info-details">
+                        <h4>Phone / WhatsApp</h4>
+                        <a href="tel:03324046775">0332 4046775</a>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                    <div class="info-details">
+                        <h4>Email</h4>
+                        <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div class="info-details">
+                        <h4>WhatsApp</h4>
+                        <a href="https://wa.me/923324046775" target="_blank">0332 4046775</a>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                    <div class="info-details">
+                        <h4>Address</h4>
+                        <p>Pakistan</p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-mobile-alt"></i></div>
+                    <div class="info-details">
+                        <h4>EasyPaisa</h4>
+                        <p>0334 8006033 (Naveed Ullah)</p>
+                    </div>
+                </div>
+            </div>
+            
+<!-- Contact Form -->
+<div class="contact-form">
+    <h2><i class="fa-solid fa-paper-plane"></i> Send us a Message</h2>
+    
+    <div id="form-success" class="success-message">
+        <i class="fa-solid fa-check-circle"></i> Message sent successfully! We'll get back to you soon.
+    </div>
+    <div id="form-error" class="error-message">
+        <i class="fa-solid fa-exclamation-circle"></i> Please fill all required fields.
+    </div>
+    
+    <form id="contact-form">
+        <div class="form-group">
+            <input type="text" id="contact-name" placeholder="Full Name *" required>
+        </div>
+        <div class="form-group">
+            <input type="email" id="contact-email" placeholder="Email Address *" required>
+        </div>
+        <div class="form-group">
+            <input type="tel" id="contact-phone" placeholder="Phone Number *" required>
+        </div>
+        <div class="form-group">
+            <select id="contact-subject" required style="width: 100%; padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: white; cursor: pointer;">
+                <option value="" disabled selected>-- Select Subject * --</option>
+                <option value="Order Related">📦 Order Related</option>
+                <option value="Payment Issue">💳 Payment Issue</option>
+                <option value="Delivery Problem">🚚 Delivery Problem</option>
+                <option value="Product Return">🔄 Product Return / Exchange</option>
+                <option value="Product Inquiry">🛍️ Product Inquiry</option>
+                <option value="Complaint">⚠️ Complaint</option>
+                <option value="Suggestion">💡 Suggestion</option>
+                <option value="Partnership">🤝 Partnership / Business</option>
+                <option value="Other">📝 Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <textarea id="contact-message" rows="5" placeholder="Your Message *" required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+        </button>
+    </form>
+</div>
+        
+        <!-- Working Hours -->
+        <div class="hours-section">
+            <h3><i class="fa-solid fa-clock"></i> Working Hours</h3>
+            <div class="hours-grid">
+                <div class="hour-item">
+                    <div class="day">Monday - Friday</div>
+                    <div class="time">10:00 AM - 8:00 PM</div>
+                </div>
+                <div class="hour-item">
+                    <div class="day">Saturday</div>
+                    <div class="time">11:00 AM - 6:00 PM</div>
+                </div>
+                <div class="hour-item">
+                    <div class="day">Sunday</div>
+                    <div class="time">Closed</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Social Links -->
+        <div class="social-section">
+            <h3><i class="fa-solid fa-share-alt"></i> Follow Us</h3>
+            <div class="social-links-contact">
+                <a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank" class="social-link"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+                <a href="https://www.youtube.com/@pawhaven_wild" target="_blank" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+        
+        <!-- Google Map -->
+        <div class="map-section">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3306.123456789012!2d71.12345678901234!3d34.12345678901234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38d91e123456789%3A0x123456789abcdef!2sBara%20Khyber%20Chowk%2C%20Peshawar%2C%20Pakistan!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s" 
+        width="100%" 
+        height="350" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+</iframe>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-store"></i> Adnan Deals</h3>
+                <p>Your trusted online shopping partner offering quality products at competitive prices with fast delivery across Pakistan.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-link"></i> Quick Links</h3>
+                <ul>
+                    <li><a href="about.html"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
+                    <li><a href="track-order.html"><i class="fa-solid fa-chevron-right"></i> Track Order</a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+                    <li><a href="privacy.html"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+                    <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+                    <li><a href="return.html"><i class="fa-solid fa-chevron-right"></i> Return Policy</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-address-card"></i> Contact Info</h3>
+                <ul>
+                    <li><i class="fa-solid fa-phone"></i> <a href="tel:03324046775">0332 4046775</a></li>
+                    <li><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/923324046775" target="_blank">WhatsApp: 0332 4046775</a></li>
+                    <li><i class="fa-regular fa-envelope"></i> <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a></li>
+                    <li><i class="fa-solid fa-location-dot"></i> Pakistan</li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-credit-card"></i> Payment Methods</h3>
+                <ul>
+                    <li><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery (COD)</li>
+                    <li><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</li>
+                    <li><i class="fa-solid fa-user"></i> Account: Naveed Ullah</li>
+                </ul>
+                <div class="payment-icons" style="margin-top: 15px;">
+                    <i class="fa-brands fa-cc-visa"></i>
+                    <i class="fa-brands fa-cc-mastercard"></i>
+                    <i class="fa-solid fa-mobile-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Adnan Deals. All Rights Reserved. | Designed with <i class="fa-solid fa-heart" style="color: #f97316;"></i> for Pakistan</p>
+        </div>
+    </footer>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div class="cart-overlay"></div>
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3>
+            <i class="fa-solid fa-xmark close-cart"></i>
+        </div>
+        <div class="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total:</span><span>₨ 0</span></div>
+            <div class="payment-methods">
+                <h4><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+                <div class="payment-option selected" data-method="cod">
+                    <i class="fa-solid fa-money-bill-wave"></i><span>Cash on Delivery (COD)</span>
+                </div>
+                <div class="payment-option" data-method="easypaisa">
+                    <i class="fa-solid fa-mobile-alt"></i><span>EasyPaisa</span>
+                </div>
+                <div class="easypaisa-details" style="display: none;">
+                    <small>📞 Send payment to: <strong>0334 8006033</strong> (Naveed Ullah)</small>
+                </div>
+            </div>
+            <div class="order-form">
+                <input type="text" id="order-name" placeholder="Full Name *">
+                <input type="tel" id="order-phone" placeholder="Phone Number *">
+                <input type="tel" id="order-whatsapp" placeholder="WhatsApp Number (Optional)">
+                <input type="text" id="order-city" placeholder="City *">
+                <textarea id="order-address" placeholder="Complete Address *" rows="2"></textarea>
+                <input type="text" id="order-landmark" placeholder="Landmark *">
+                <div id="transaction-id-container" class="transaction-id-field" style="display: none;">
+                    <input type="text" id="order-transaction-id" placeholder="EasyPaisa Transaction ID *">
+                </div>
+            </div>
+            <button class="place-order-btn"><i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE SEARCH MODAL ==================== -->
+    <div class="search-modal">
+        <div class="search-modal-header">
+            <h3><i class="fa-solid fa-search"></i> Search Products</h3>
+            <i class="fa-solid fa-xmark close-search"></i>
+        </div>
+        <input type="text" class="search-modal-input" placeholder="What are you looking for?">
+        <div class="search-modal-results"></div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <!-- Chatbot Styles and Script -->
+    <link rel="stylesheet" href="chatbot.css">
+    <script src="chatbot.js"></script>
+    
+    <script>
+        // Contact Form Handler
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const phone = document.getElementById('contact-phone').value.trim();
+            const subject = document.getElementById('contact-subject').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+            
+            if (!name || !email || !phone || !subject || !message) {
+                const errorDiv = document.getElementById('form-error');
+                errorDiv.classList.add('show');
+                setTimeout(() => errorDiv.classList.remove('show'), 3000);
+                return;
+            }
+            
+            // Create WhatsApp message
+            const whatsappMsg = `*New Contact Message - Adnan Deals*%0A%0A*Name:* ${name}%0A*Email:* ${email}%0A*Phone:* ${phone}%0A*Subject:* ${subject}%0A*Message:* ${message}`;
+            
+            // Open WhatsApp
+            window.open(`https://wa.me/923324046775?text=${whatsappMsg}`, '_blank');
+            
+            // Show success
+            const successDiv = document.getElementById('form-success');
+            successDiv.classList.add('show');
+            
+            // Clear form
+            document.getElementById('contact-form').reset();
+            
+            setTimeout(() => successDiv.classList.remove('show'), 3000);
+        });
+        
+        // Sidebar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuIcon = document.getElementById('menu-icon');
+            const sidebar = document.getElementById('mobile-sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const closeSidebar = document.getElementById('close-sidebar');
+            
+            function openSidebar() {
+                sidebar.classList.add('active');
+                sidebarOverlay.classList.add('active');
+                document.body.classList.add('sidebar-open');
+            }
+            
+            function closeSidebarFunc() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            }
+            
+            if (menuIcon) menuIcon.addEventListener('click', openSidebar);
+            if (closeSidebar) closeSidebar.addEventListener('click', closeSidebarFunc);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebarFunc);
+            
+            function updateSidebarCategories() {
+                const sidebarCategoriesList = document.getElementById('sidebar-categories-list');
+                if (sidebarCategoriesList && window.CONFIG && window.CONFIG.categories) {
+                    sidebarCategoriesList.innerHTML = window.CONFIG.categories.filter(function(cat) { return cat.id !== 'Hot Selling / Offers'; }).map(cat => `
+                        <a href="index.html" class="sidebar-category-item" data-category="${cat.id}">
+                            <i class="${cat.icon}"></i>
+                            <span>${cat.name}</span>
+                        </a>
+                    `).join('');
+                }
+            }
+            
+            setTimeout(updateSidebarCategories, 500);
+        });
+    </script>
+</body>
+</html>

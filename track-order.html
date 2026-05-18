@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Track Your Order - Adnan Deals">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>Track Order - Adnan Deals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chatbot.css">
+    <style>
+        .track-hero { background: linear-gradient(135deg, #1e3a8a, #f97316); color: white; padding: 60px 20px; text-align: center; }
+        .track-hero h1 { font-size: 2rem; margin-bottom: 15px; }
+        .track-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .track-form { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); text-align: center; }
+        .track-form h3 { color: #1e293b; margin-bottom: 10px; }
+        .track-form p { color: #64748b; margin-bottom: 25px; }
+        .track-input-group { display: flex; gap: 15px; margin-bottom: 20px; }
+        .track-input-group input { flex: 1; padding: 14px 20px; border: 2px solid #e2e8f0; border-radius: 50px; font-size: 16px; outline: none; transition: all 0.3s; }
+        .track-input-group input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.1); }
+        .track-btn { padding: 14px 30px; background: linear-gradient(135deg, #1e3a8a, #f97316); color: white; border: none; border-radius: 50px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .track-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(30,58,138,0.3); }
+        .track-result { background: #f8fafc; border-radius: 20px; padding: 30px; margin-top: 30px; display: none; }
+        .track-result.active { display: block; animation: fadeInUp 0.5s ease; }
+        .order-status { text-align: center; margin-bottom: 30px; }
+        
+        /* Animated Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            animation: badgePulse 2s ease-in-out infinite;
+            position: relative;
+        }
+        .status-badge::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border-radius: 54px;
+            z-index: -1;
+            animation: badgeRing 2s ease-in-out infinite;
+        }
+        
+        .status-badge.pending { background: #f59e0b; color: white; }
+        .status-badge.pending::before { background: rgba(245,158,11,0.3); }
+        .status-badge.confirmed { background: #10b981; color: white; }
+        .status-badge.confirmed::before { background: rgba(16,185,129,0.3); }
+        .status-badge.processing { background: #f97316; color: white; }
+        .status-badge.processing::before { background: rgba(249,115,22,0.3); }
+        .status-badge.shipped { background: #3b82f6; color: white; }
+        .status-badge.shipped::before { background: rgba(59,130,246,0.3); }
+        .status-badge.delivered { background: #10b981; color: white; }
+        .status-badge.delivered::before { background: rgba(16,185,129,0.3); }
+        .status-badge.cancelled { background: #ef4444; color: white; }
+        .status-badge.cancelled::before { background: rgba(239,68,68,0.3); }
+        /* Default glow for any unknown status */
+.status-badge {
+    animation: badgePulse 2s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(249,115,22,0.5);
+    background: #f97316;
+    color: white;
+}
+.status-badge::before {
+    background: rgba(249,115,22,0.3);
+}
+        
+        @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+        @keyframes badgeRing { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+        
+        .order-details { background: white; border-radius: 16px; padding: 20px; margin-top: 20px; }
+        .order-details h4 { color: #1e293b; margin-bottom: 15px; }
+        .order-details p { margin-bottom: 8px; color: #475569; }
+        .order-details strong { color: #1e293b; }
+        .delivery-estimate { background: #e6f7e6; padding: 15px; border-radius: 12px; margin-top: 20px; display: flex; align-items: center; gap: 12px; color: #10b981; }
+        
+        .loading-overlay { display: none; text-align: center; padding: 40px; }
+        .loading-overlay.active { display: block; }
+        .loading-spinner { width: 50px; height: 50px; border: 4px solid #e2e8f0; border-top-color: #f97316; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #64748b; font-size: 14px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 640px) { .track-input-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <header class="header"><div class="header-container container"><div class="menu-icon" id="menu-icon"><i class="fa-solid fa-bars"></i></div><a href="index.html" class="logo"><img src="assets/images/logo.png" alt="Adnan Deals" class="logo-img" onerror="this.src='https://via.placeholder.com/150x50?text=Adnan+Deals'"><span class="logo-text">Adnan Deals</span></a><div class="desktop-search"><div class="search-wrapper"><input type="text" placeholder="Search products... 🔍" id="desktop-search-input"><i class="fa-solid fa-search search-icon"></i><div class="search-suggestions"></div></div></div><div class="header-actions"><div class="search-icon-mobile" id="search-icon-mobile"><i class="fa-solid fa-search"></i></div><div class="cart-icon" id="cart-icon"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">0</span></div><div class="user-icon"><i class="fa-solid fa-user"></i></div></div></div></header>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div><div class="mobile-sidebar" id="mobile-sidebar"><div class="sidebar-header"><div class="sidebar-logo"><img src="assets/images/logo.png" alt="Adnan Deals" onerror="this.src='https://via.placeholder.com/40x40?text=AD'"><h3>Adnan Deals</h3></div><i class="fa-solid fa-xmark close-sidebar" id="close-sidebar"></i></div><div class="sidebar-menu"><a href="index.html" class="sidebar-menu-item"><i class="fa-solid fa-home"></i><span>Home</span></a><a href="about.html" class="sidebar-menu-item"><i class="fa-solid fa-info-circle"></i><span>About Us</span></a><a href="track-order.html" class="sidebar-menu-item"><i class="fa-solid fa-truck-fast"></i><span>Track Order</span></a><a href="contact.html" class="sidebar-menu-item"><i class="fa-solid fa-headset"></i><span>Contact Us</span></a><a href="terms.html" class="sidebar-menu-item"><i class="fa-solid fa-file-contract"></i><span>Terms & Condition</span></a><a href="privacy.html" class="sidebar-menu-item"><i class="fa-solid fa-lock"></i><span>Privacy Policy</span></a><a href="return.html" class="sidebar-menu-item"><i class="fa-solid fa-rotate-left"></i><span>Return Policy</span></a><a href="#" class="sidebar-menu-item" id="sidebar-all-products"><i class="fa-solid fa-boxes-stacked"></i><span>All Products</span></a><a href="#" class="sidebar-menu-item"><i class="fa-solid fa-tag"></i><span>Offers</span></a></div><div class="sidebar-categories"><div class="sidebar-category-title"><i class="fa-solid fa-grid-2"></i> Shop by Category</div><div id="sidebar-categories-list"></div></div><div class="sidebar-footer"><div><i class="fa-solid fa-phone"></i> 0332 4046775</div><div><i class="fa-brands fa-whatsapp"></i> 0332 4046775</div><div><i class="fa-regular fa-envelope"></i> adnansdeals@gmail.com</div><hr style="margin:10px 0;border-color:#e2e8f0;"><div><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</div><div><i class="fa-solid fa-user"></i> Naveed Ullah</div></div></div>
+
+    <button class="dark-mode-toggle" id="dark-mode-toggle"><i class="fa-solid fa-moon"></i></button>
+    <div class="chatbot-button" id="chatbot-button"><i class="fa-solid fa-robot"></i></div>
+    <a href="https://wa.me/923324046775?text=Assalamu%20Alaikum!..." class="whatsapp-float" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+
+    <section class="track-hero"><h1><i class="fa-solid fa-truck-fast"></i> Track Your Order</h1><p>Enter your order ID to check the current status</p></section>
+
+    <div class="track-container">
+        <div class="track-form">
+            <h3><i class="fa-solid fa-search"></i> Order Tracking</h3>
+            <p>Enter your order ID (e.g., AD-12345)</p>
+            <div class="track-input-group"><input type="text" id="order-id" placeholder="Order ID (e.g., AD-12345)" autocomplete="off"><button class="track-btn" id="track-btn"><i class="fa-solid fa-search"></i> Track Order</button></div>
+            <small style="color:#64748b;"><i class="fa-solid fa-info-circle"></i> Order ID WhatsApp message mein mil jayegi</small>
+        </div>
+
+        <div class="loading-overlay" id="loading-overlay"><div class="loading-spinner"></div><p class="loading-text">🔍 Searching for your order...</p></div>
+
+        <div class="track-result" id="track-result">
+            <div class="order-status">
+                <div class="status-badge" id="status-badge">Processing</div>
+                <h3 id="order-id-display">Order #AD-12345</h3>
+                <p id="order-date">Placed on: March 28, 2025</p>
+            </div>
+            <div class="order-details"><h4><i class="fa-solid fa-receipt"></i> Order Details</h4><p><strong>Product:</strong> <span id="order-product">-</span></p><p><strong>Quantity:</strong> <span id="order-quantity">-</span></p><p><strong>Total:</strong> <span id="order-total">-</span></p><p><strong>Payment Method:</strong> <span id="order-payment">-</span></p><p><strong>Shipping Address:</strong> <span id="order-address">-</span></p></div>
+            <div class="delivery-estimate"><i class="fa-solid fa-calendar-check"></i><span><strong>Estimated Delivery:</strong> <span id="delivery-estimate">2-4 business days</span></span></div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="footer-container"><div class="footer-section"><h3><i class="fa-solid fa-store"></i> Adnan Deals</h3><p>Your trusted online shopping partner offering quality products at competitive prices with fast delivery across Pakistan.</p><div class="social-links"><a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank"><i class="fa-brands fa-facebook-f"></i></a><a href="#"><i class="fa-brands fa-instagram"></i></a><a href="#"><i class="fa-brands fa-twitter"></i></a><a href="https://www.youtube.com/@pawhaven_wild"><i class="fa-brands fa-youtube"></i></a></div></div><div class="footer-section"><h3><i class="fa-solid fa-link"></i> Quick Links</h3><ul><li><a href="about.html"><i class="fa-solid fa-chevron-right"></i> About Us</a></li><li><a href="track-order.html"><i class="fa-solid fa-chevron-right"></i> Track Order</a></li><li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li><li><a href="privacy.html"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li><li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li><li><a href="return.html"><i class="fa-solid fa-chevron-right"></i> Return Policy</a></li></ul></div><div class="footer-section"><h3><i class="fa-solid fa-address-card"></i> Contact Info</h3><ul><li><i class="fa-solid fa-phone"></i> <a href="tel:03324046775">0332 4046775</a></li><li><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/923324046775" target="_blank">WhatsApp: 0332 4046775</a></li><li><i class="fa-regular fa-envelope"></i> <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a></li><li><i class="fa-solid fa-location-dot"></i> Pakistan</li></ul></div><div class="footer-section"><h3><i class="fa-solid fa-credit-card"></i> Payment Methods</h3><ul><li><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery (COD)</li><li><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</li><li><i class="fa-solid fa-user"></i> Account: Naveed Ullah</li></ul></div></div><div class="footer-bottom"><p>&copy; 2026 Adnan Deals. All Rights Reserved.</p></div></footer>
+    <!-- ==================== CART DRAWER ==================== -->
+<div class="cart-overlay"></div>
+<div class="cart-drawer">
+    <div class="cart-header"><h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3><i class="fa-solid fa-xmark close-cart"></i></div>
+    <div class="cart-items"></div>
+    <div class="cart-footer">
+        <div class="cart-total"><span>Total:</span><span>₨ 0</span></div>
+        <div class="payment-methods">
+            <h4><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+            <div class="payment-option selected" data-method="cod"><i class="fa-solid fa-money-bill-wave"></i><span>Cash on Delivery (COD)</span></div>
+            <div class="payment-option" data-method="easypaisa"><i class="fa-solid fa-mobile-alt"></i><span>EasyPaisa</span></div>
+            <div class="easypaisa-details" style="display:none;"><small>📞 Send payment to: <strong>0334 8006033</strong> (Naveed Ullah)</small></div>
+        </div>
+        <div class="order-form">
+            <input type="text" id="order-name" placeholder="Full Name *"><input type="tel" id="order-phone" placeholder="Phone Number *"><input type="tel" id="order-whatsapp" placeholder="WhatsApp Number (Optional)"><input type="text" id="order-city" placeholder="City *"><textarea id="order-address" placeholder="Complete Address *" rows="2"></textarea><input type="text" id="order-landmark" placeholder="Landmark *"><div id="transaction-id-container" class="transaction-id-field" style="display:none;"><input type="text" id="order-transaction-id" placeholder="EasyPaisa Transaction ID *"></div>
+        </div>
+        <button class="place-order-btn"><i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp</button>
+    </div>
+</div>
+
+<!-- ==================== MOBILE SEARCH MODAL ==================== -->
+<div class="search-modal">
+    <div class="search-modal-header"><h3><i class="fa-solid fa-search"></i> Search Products</h3><i class="fa-solid fa-xmark close-search"></i></div>
+    <input type="text" class="search-modal-input" placeholder="What are you looking for?"><div class="search-modal-results"></div>
+</div>
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div class="toast-container"></div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="chatbot.js"></script>
+    <script>
+        document.getElementById('track-btn').addEventListener('click', function() {
+            var orderId = document.getElementById('order-id').value.trim().toUpperCase();
+            if (!orderId) { alert('Please enter your Order ID'); return; }
+            document.getElementById('track-result').classList.remove('active');
+            document.getElementById('loading-overlay').classList.add('active');
+            var url = "https://script.google.com/macros/s/AKfycbxzqamQI_2_kcnnCwk35bXzgsXZNgK4QvxGh9LAIbLUZErNeDAah4jUdAt2WFqLg2Vv/exec?id=" + orderId;
+            fetch(url).then(function(res) { return res.json(); }).then(function(order) {
+                document.getElementById('loading-overlay').classList.remove('active');
+                if (order.error) { alert('Order not found!'); return; }
+                document.getElementById('order-id-display').textContent = 'Order #' + order.orderId;
+                document.getElementById('order-date').textContent = 'Placed on: ' + order.date;
+                document.getElementById('order-product').textContent = order.products;
+                document.getElementById('order-total').textContent = order.total;
+                document.getElementById('order-payment').textContent = order.payment;
+                document.getElementById('order-address').textContent = order.address;
+                var badge = document.getElementById('status-badge');
+                badge.textContent = order.status.charAt(0).toUpperCase() + order.status.slice(1);
+                badge.className = 'status-badge ' + order.status.toLowerCase();
+                document.getElementById('track-result').classList.add('active');
+            }).catch(function(err) { document.getElementById('loading-overlay').classList.remove('active'); alert('Error!'); });
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            var m=document.getElementById('menu-icon'), s=document.getElementById('mobile-sidebar'), o=document.getElementById('sidebar-overlay'), c=document.getElementById('close-sidebar');
+            if(m)m.addEventListener('click',function(){s.classList.add('active');o.classList.add('active');document.body.classList.add('sidebar-open')});
+            if(c)c.addEventListener('click',function(){s.classList.remove('active');o.classList.remove('active');document.body.classList.remove('sidebar-open')});
+            if(o)o.addEventListener('click',function(){s.classList.remove('active');o.classList.remove('active');document.body.classList.remove('sidebar-open')});
+            var si=document.getElementById('desktop-search-input');
+            if(si)si.addEventListener('keypress',function(e){if(e.key==='Enter'){window.location.href='index.html?search='+encodeURIComponent(this.value)}});
+        });
+    </script>
+</body>
+</html>

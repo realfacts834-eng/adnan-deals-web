@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Product Details - Adnan Deals">
+    <meta name="theme-color" content="#1e3a8a">
+    
+    <title>Product Details - Adnan Deals</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Additional styles for product detail page */
+        .product-detail-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .product-gallery {
+            position: relative;
+            width: 100%;
+        }
+        
+        .main-image {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #f8fafc;
+            margin-bottom: 16px;
+            cursor: zoom-in;
+        }
+        
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        
+        .main-image:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Thumbnail Loading Skeleton Styles */
+        .thumbnail-list {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            min-height: 92px;
+        }
+        
+        .thumbnail-skeleton {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        
+        .thumbnail-skeleton-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            flex-shrink: 0;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+        
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .thumbnail.active {
+            border-color: #f97316;
+            box-shadow: 0 0 0 2px rgba(249,115,22,0.2);
+        }
+        
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .product-info-detail h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+        
+        .product-rating-detail {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stars {
+            display: flex;
+            gap: 4px;
+            color: #fbbf24;
+        }
+        
+        .rating-count {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .price-detail {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        
+        .current-price-detail {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+        
+        .old-price-detail {
+            font-size: 18px;
+            color: #94a3b8;
+            text-decoration: line-through;
+            margin-left: 12px;
+        }
+        
+        .discount-detail {
+            background: #ef4444;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+        
+        .delivery-info {
+            background: #e6f7e6;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #10b981;
+        }
+        
+        .brand-info, .stock-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .quantity-btn-detail {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #e2e8f0;
+            background: white;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quantity-btn-detail:hover:not(:disabled) {
+            background: #f97316;
+            color: white;
+            border-color: #f97316;
+        }
+        
+        .quantity-btn-detail:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .quantity-display {
+            font-size: 20px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .btn-add-cart {
+            flex: 1;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-add-cart:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30,58,138,0.3);
+        }
+        
+        .btn-add-cart:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .btn-buy-now {
+            flex: 1;
+            padding: 14px 24px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            animation: heartbeat 1.5s ease infinite;
+        }
+        
+        .btn-buy-now:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37,211,102,0.4);
+        }
+        
+        .btn-buy-now:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+            animation: none;
+        }
+        
+        .description {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 2px solid #e2e8f0;
+        }
+        
+        .description h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+        
+        .description p {
+            color: #475569;
+            line-height: 1.6;
+        }
+        
+        .related-products {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        
+        .related-products h2 {
+            font-size: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .back-to-shop {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e3a8a;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .back-to-shop:hover {
+            color: #f97316;
+        }
+        
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        /* WhatsApp Floating Button */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            width: 65px;
+            height: 65px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            animation: heartbeat 1.5s ease infinite;
+            text-decoration: none;
+        }
+        
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.5);
+        }
+        
+        .whatsapp-float i {
+            font-size: 36px;
+            color: white;
+        }
+        
+        .whatsapp-float::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #25D366;
+            animation: pulse-glow-whatsapp 1.5s ease infinite;
+            z-index: -1;
+        }
+        
+        @keyframes pulse-glow-whatsapp {
+            0% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            70% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+        
+        /* Transaction ID Field Style */
+        .transaction-id-field {
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-id-field input {
+            border: 1px solid #f97316 !important;
+            background: #fff8f0 !important;
+        }
+        
+        /* Out of Stock Badge */
+        .out-of-stock-badge {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+        
+        /* Stock Alert Styles */
+        .stock-alert {
+            margin: 15px 0;
+        }
+        .alert-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .alert-btn:hover {
+            background: #f97316;
+            color: white;
+            border-color: #f97316;
+        }
+        .alert-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .alert-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            outline: none;
+        }
+        .alert-form input:focus {
+            border-color: #f97316;
+        }
+        .alert-form button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .alert-form button:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* ==================== USER REVIEWS STYLES ==================== */
+        .reviews-section {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        
+        .reviews-section h2 {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1e293b;
+        }
+        
+        .reviews-summary {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+        
+        .avg-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+        
+        .avg-stars {
+            display: inline-flex;
+            margin: 0 15px;
+        }
+        
+        .avg-stars i {
+            font-size: 24px;
+            color: #fbbf24;
+            margin: 0 2px;
+        }
+        
+        .review-count {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .review-form {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .review-form h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+        
+        .rating-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .rating-input span {
+            font-weight: 500;
+            color: #1e293b;
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .star-rating i {
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #cbd5e1;
+        }
+        
+        .star-rating i:hover,
+        .star-rating i.active {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+        
+        .review-input, .review-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        .review-input:focus, .review-textarea:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+        }
+        
+        .submit-review-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-review-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30,58,138,0.3);
+        }
+        
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .review-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .review-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .reviewer-name {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+        
+        .review-stars i {
+            color: #fbbf24;
+            font-size: 14px;
+            margin: 0 1px;
+        }
+        
+        .review-date {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        
+        .review-message {
+            color: #475569;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+        
+        .no-reviews {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+        }
+        
+        .reviews-loading {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+        
+        @media (max-width: 768px) {
+            .product-detail-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .related-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .current-price-detail {
+                font-size: 24px;
+            }
+            
+            .whatsapp-float {
+                width: 55px;
+                height: 55px;
+                bottom: 20px;
+                right: 15px;
+            }
+            
+            .whatsapp-float i {
+                font-size: 30px;
+            }
+            
+            .thumbnail-skeleton-item {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .avg-number {
+                font-size: 36px;
+            }
+            
+            .avg-stars i {
+                font-size: 18px;
+            }
+            
+            .star-rating i {
+                font-size: 22px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .related-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .thumbnail-skeleton-item {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+        }
+        /* ==================== SHARE BUTTON STYLES ==================== */
+.share-section {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+.share-section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.share-section h4 i {
+    color: #f97316;
+}
+.share-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+}
+.share-btn i {
+    font-size: 16px;
+}
+.share-whatsapp {
+    background: #25D366;
+}
+.share-whatsapp:hover {
+    background: #128C7E;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+}
+.share-facebook {
+    background: #1877F2;
+}
+.share-facebook:hover {
+    background: #0D5FB9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(24, 119, 242, 0.4);
+}
+.share-copy {
+    background: #1e293b;
+}
+.share-copy:hover {
+    background: #0f172a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.4);
+}
+.share-copy.copied {
+    background: #10b981;
+}
+body.dark-mode .share-section {
+    background: #1e293b;
+    border-color: #334155;
+}
+body.dark-mode .share-section h4 {
+    color: #f1f5f9;
+}
+@media (max-width: 768px) {
+    .share-buttons {
+        flex-direction: column;
+    }
+    .share-btn {
+        justify-content: center;
+    }
+}
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-container container">
+            <div class="menu-icon" id="menu-icon">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" class="logo-img" onerror="this.src='https://via.placeholder.com/150x50?text=Adnan+Deals'">
+                <span class="logo-text">Adnan Deals</span>
+            </a>
+            
+            <div class="desktop-search">
+                <div class="search-wrapper">
+                    <input type="text" placeholder="Search products... 🔍" id="desktop-search-input">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <div class="search-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-icon-mobile" id="search-icon-mobile">
+                    <i class="fa-solid fa-search"></i>
+                </div>
+                <div class="cart-icon" id="cart-icon">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="user-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MOBILE SIDEBAR (FULL WITH ALL LINKS) ==================== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="mobile-sidebar" id="mobile-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" onerror="this.src='https://via.placeholder.com/40x40?text=AD'">
+                <h3>Adnan Deals</h3>
+            </div>
+            <i class="fa-solid fa-xmark close-sidebar" id="close-sidebar"></i>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="index.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="about.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>About Us</span>
+            </a>
+            <a href="track-order.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Track Order</span>
+            </a>
+            <a href="contact.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-headset"></i>
+                <span>Contact Us</span>
+            </a>
+            <a href="terms.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Terms & Condition</span>
+            </a>
+            <a href="privacy.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-lock"></i>
+                <span>Privacy Policy</span>
+            </a>
+            <a href="return.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Return Policy</span>
+            </a>
+            <a href="#" class="sidebar-menu-item" id="sidebar-all-products">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>All Products</span>
+            </a>
+            <a href="#" class="sidebar-menu-item">
+                <i class="fa-solid fa-tag"></i>
+                <span>Offers</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-categories">
+            <div class="sidebar-category-title">
+                <i class="fa-solid fa-grid-2"></i> Shop by Category
+            </div>
+            <div id="sidebar-categories-list">
+                <!-- Categories will be injected by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div><i class="fa-solid fa-phone"></i> 0332 4046775</div>
+            <div><i class="fa-brands fa-whatsapp"></i> 0332 4046775</div>
+            <div><i class="fa-regular fa-envelope"></i> adnansdeals@gmail.com</div>
+            <hr style="margin: 10px 0; border-color: #e2e8f0;">
+            <div><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</div>
+            <div><i class="fa-solid fa-user"></i> Naveed Ullah</div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle Button -->
+<button class="dark-mode-toggle" id="dark-mode-toggle">
+    <i class="fa-solid fa-moon"></i>
+</button>
+
+<!-- Chatbot Button -->
+<div class="chatbot-button" id="chatbot-button">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/923324046775?text=Assalamu%20Alaikum!..." 
+   class="whatsapp-float" target="_blank">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+    <!-- ==================== PRODUCT DETAIL SECTION ==================== -->
+    <div class="product-detail-container">
+        <!-- Back Button -->
+        <div style="grid-column: 1 / -1;">
+            <a href="index.html" class="back-to-shop">
+                <i class="fa-solid fa-arrow-left"></i> Back to Shop
+            </a>
+        </div>
+        
+        <!-- Product Gallery (Normal Flow - Not Sticky) -->
+        <div class="product-gallery">
+            <div class="main-image" id="main-image">
+                <img id="main-image-img" src="" alt="Product Image">
+            </div>
+            <div class="thumbnail-list" id="thumbnail-list">
+                <!-- Thumbnail Loading Skeleton -->
+                <div class="thumbnail-skeleton" id="thumbnail-skeleton">
+                    <div class="thumbnail-skeleton-item"></div>
+                    <div class="thumbnail-skeleton-item"></div>
+                    <div class="thumbnail-skeleton-item"></div>
+                    <div class="thumbnail-skeleton-item"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Info -->
+        <div class="product-info-detail">
+            <h1 id="product-name">Loading...</h1>
+            
+            <div class="product-rating-detail">
+                <div class="stars" id="product-stars"></div>
+                <span class="rating-count" id="product-rating-count"></span>
+            </div>
+            
+            <div class="price-detail">
+                <span class="current-price-detail" id="current-price">₨ 0</span>
+                <span class="old-price-detail" id="old-price"></span>
+                <span class="discount-detail" id="discount-badge"></span>
+            </div>
+            
+            <div class="delivery-info">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span id="delivery-info">Free Delivery • Estimated 2-4 Days</span>
+            </div>
+            
+            <div class="brand-info">
+                <i class="fa-solid fa-tag"></i>
+                <strong>Brand:</strong>
+                <span id="product-brand">-</span>
+            </div>
+            
+            <div class="stock-info">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <strong>Stock Status:</strong>
+                <span id="stock-status">-</span>
+            </div>
+            
+            <!-- Out of Stock Message Container -->
+            <div id="out-of-stock-message" style="display: none;">
+                <div class="out-of-stock-badge">
+                    <i class="fa-solid fa-ban"></i> Out of Stock
+                </div>
+            </div>
+            
+            <!-- Stock Alert Button (Only visible when out of stock) -->
+            <div id="stock-alert-container" style="display: none;">
+                <div class="stock-alert">
+                    <button class="alert-btn" id="alert-btn">
+                        <i class="fa-solid fa-bell"></i> Notify Me When Available
+                    </button>
+                    <div class="alert-form" id="alert-form" style="display: none;">
+                        <input type="email" id="alert-email" placeholder="Your email address" required>
+                        <button id="submit-alert">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quantity-selector" id="quantity-selector">
+                <button class="quantity-btn-detail" id="decrease-qty">-</button>
+                <span class="quantity-display" id="quantity-display">1</span>
+                <button class="quantity-btn-detail" id="increase-qty">+</button>
+            </div>
+            
+            <div class="action-buttons" id="action-buttons">
+                <button class="btn-add-cart" id="add-to-cart-btn">
+                    <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                </button>
+                <button class="btn-buy-now" id="buy-now-btn">
+                    <i class="fa-brands fa-whatsapp"></i> Buy Now
+                </button>
+            </div>
+      <!-- ==================== SHARE THIS PRODUCT ==================== -->
+<div class="share-section">
+    <h4><i class="fa-solid fa-share-nodes"></i> Share This Product</h4>
+    <div class="share-buttons">
+        <button class="share-btn share-whatsapp" id="share-native" style="background: linear-gradient(135deg, #1e3a8a, #f97316);">
+            <i class="fa-solid fa-share-from-square"></i> Share with Images
+        </button>
+        <button class="share-btn share-whatsapp" id="share-whatsapp">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+        <button class="share-btn share-facebook" id="share-facebook">
+            <i class="fa-brands fa-facebook-f"></i> Facebook
+        </button>
+        <button class="share-btn share-copy" id="share-copy">
+            <i class="fa-solid fa-copy"></i> Copy Details
+        </button>
+    </div>
+</div>
+
+<script>
+// ==================== SHARE FUNCTIONALITY ====================
+(function() {
+    function getShareData() {
+        var productName = (currentProduct && currentProduct.name) ? currentProduct.name : 'Check out this product!';
+        var productPrice = (currentProduct && currentProduct.price) ? '₨ ' + currentProduct.price.toLocaleString() : '';
+        var productBrand = (currentProduct && currentProduct.brand) ? currentProduct.brand : 'Generic';
+        var productDelivery = (currentProduct && currentProduct.delivery) ? currentProduct.delivery : 'Free Delivery';
+        var productStock = (currentProduct && currentProduct.stock > 0) ? 'In Stock' : 'Out of Stock';
+        var productUrl = window.location.href;
+        var productImage = (currentProduct && currentProduct.mainImage) ? currentProduct.mainImage : '';
+        var productDescription = (currentProduct && currentProduct.description) ? currentProduct.description.substring(0, 100) : '';
+        
+        return {
+            name: productName,
+            price: productPrice,
+            brand: productBrand,
+            delivery: productDelivery,
+            stock: productStock,
+            url: productUrl,
+            image: productImage,
+            description: productDescription
+        };
+    }
+    
+    // ========== NATIVE SHARE BUTTON (Mobile - Images bhi jayengi) ==========
+    var shareNative = document.getElementById('share-native');
+    if (shareNative) {
+        shareNative.addEventListener('click', async function() {
+            var data = getShareData();
+            
+            var shareText = '🛍️ *' + data.name + '*\n' +
+                '🏷️ Brand: ' + data.brand + '\n' +
+                '💰 Price: ' + data.price + '\n' +
+                '🚚 Delivery: ' + data.delivery + '\n' +
+                '📦 Status: ' + data.stock + '\n' +
+                '🔗 ' + data.url;
+            
+            // Try to get image as file for sharing
+            var files = [];
+            if (data.image) {
+                try {
+                    var response = await fetch(data.image);
+                    var blob = await response.blob();
+                    var file = new File([blob], 'product-image.jpg', { type: blob.type });
+                    files.push(file);
+                } catch(e) {
+                    console.log('Image load failed, sharing without image');
+                }
+            }
+            
+            if (navigator.share) {
+                var shareData = {
+                    title: data.name,
+                    text: '🛍️ ' + data.name + ' - ' + data.price + ' | ' + data.brand + '\n' + data.url,
+                    url: data.url
+                };
+                
+                if (files.length > 0) {
+                    shareData.files = files;
+                }
+                
+                try {
+                    await navigator.share(shareData);
+                    if (typeof showToast === 'function') {
+                        showToast('✅ Shared successfully!', 'success');
+                    }
+                } catch(err) {
+                    console.log('Share cancelled or failed:', err);
+                }
+            } else {
+                // Fallback: Copy text
+                navigator.clipboard.writeText(shareText).then(function() {
+                    if (typeof showToast === 'function') {
+                        showToast('📋 Product details copied! Share manually.', 'info');
+                    }
+                });
+            }
+        });
+    }
+    
+    // ========== WHATSAPP SHARE (Full Detail) ==========
+    var shareWhatsapp = document.getElementById('share-whatsapp');
+    if (shareWhatsapp) {
+        shareWhatsapp.addEventListener('click', function() {
+            var data = getShareData();
+            var message = encodeURIComponent(
+                '🛍️ *' + data.name + '*\n\n' +
+                '━━━━━━━━━━━━━━━━━\n\n' +
+                '🏷️ *Brand:* ' + data.brand + '\n' +
+                '💰 *Price:* ' + data.price + '\n' +
+                '🚚 *Delivery:* ' + data.delivery + '\n' +
+                '📦 *Status:* ' + data.stock + '\n' +
+                '📝 *Description:* ' + data.description + '\n\n' +
+                '━━━━━━━━━━━━━━━━━\n\n' +
+                '🔗 *View Product:* ' + data.url + '\n\n' +
+                '_Shared from Adnan Deals_ 🛒'
+            );
+            window.open('https://wa.me/?text=' + message, '_blank');
+        });
+    }
+    
+    // ========== FACEBOOK SHARE ==========
+    var shareFacebook = document.getElementById('share-facebook');
+    if (shareFacebook) {
+        shareFacebook.addEventListener('click', function() {
+            var data = getShareData();
+            var fbUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(data.url);
+            window.open(fbUrl, '_blank', 'width=600,height=400');
+        });
+    }
+    
+    // ========== COPY ALL DETAILS ==========
+    var shareCopy = document.getElementById('share-copy');
+    if (shareCopy) {
+        shareCopy.addEventListener('click', function() {
+            var data = getShareData();
+            var fullText = '🛍️ ' + data.name + '\n' +
+                '🏷️ Brand: ' + data.brand + '\n' +
+                '💰 Price: ' + data.price + '\n' +
+                '🚚 Delivery: ' + data.delivery + '\n' +
+                '📦 Status: ' + data.stock + '\n' +
+                '📝 Description: ' + data.description + '\n' +
+                '🔗 Link: ' + data.url;
+            
+            navigator.clipboard.writeText(fullText).then(function() {
+                shareCopy.classList.add('copied');
+                shareCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                if (typeof showToast === 'function') {
+                    showToast('✅ All product details copied!', 'success');
+                }
+                setTimeout(function() {
+                    shareCopy.classList.remove('copied');
+                    shareCopy.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Details';
+                }, 2000);
+            });
+        });
+    }
+})();
+</script>
+            
+            <div class="description">
+                <h3><i class="fa-solid fa-info-circle"></i> Product Description</h3>
+                <p id="product-description">Loading product details...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RELATED PRODUCTS ==================== -->
+    <div class="related-products">
+        <h2><i class="fa-solid fa-fire"></i> You May Also Like</h2>
+        <div class="related-grid" id="related-products-grid">
+            <!-- Related products will be injected -->
+        </div>
+    </div>
+
+    <!-- ==================== USER REVIEWS SECTION ==================== -->
+    <div class="reviews-section">
+        <h2><i class="fa-solid fa-star"></i> Customer Reviews</h2>
+        
+        <!-- Average Rating Display -->
+        <div class="reviews-summary">
+            <div class="avg-rating">
+                <span class="avg-number" id="avg-rating">0.0</span>
+                <div class="avg-stars" id="avg-stars"></div>
+                <span class="review-count" id="review-count">(0 reviews)</span>
+            </div>
+        </div>
+        
+        <!-- Review Form -->
+        <div class="review-form">
+            <h3><i class="fa-solid fa-pen"></i> Write a Review</h3>
+            <div class="rating-input">
+                <span>Your Rating:</span>
+                <div class="star-rating" id="star-rating">
+                    <i class="fa-regular fa-star" data-rating="1"></i>
+                    <i class="fa-regular fa-star" data-rating="2"></i>
+                    <i class="fa-regular fa-star" data-rating="3"></i>
+                    <i class="fa-regular fa-star" data-rating="4"></i>
+                    <i class="fa-regular fa-star" data-rating="5"></i>
+                </div>
+            </div>
+            <input type="text" id="reviewer-name" placeholder="Your Name *" class="review-input">
+            <textarea id="review-message" rows="3" placeholder="Write your review here... *" class="review-textarea"></textarea>
+            <button id="submit-review" class="submit-review-btn">
+                <i class="fa-solid fa-paper-plane"></i> Submit Review
+            </button>
+        </div>
+        
+        <!-- Reviews List -->
+        <div class="reviews-list" id="reviews-list">
+            <div class="reviews-loading">
+                <i class="fa-solid fa-spinner fa-pulse"></i> Loading reviews...
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+    <div class="footer-container">
+        <div class="footer-section">
+            <h3><i class="fa-solid fa-store"></i> Adnan Deals</h3>
+            <p>Your trusted online shopping partner offering quality products at competitive prices with fast delivery across Pakistan.</p>
+            <div class="social-links">
+                <a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                <a href="https://www.youtube.com/@pawhaven_wild" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+        
+        <div class="footer-section">
+            <h3><i class="fa-solid fa-link"></i> Quick Links</h3>
+            <ul>
+                <li><a href="about.html"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
+                <li><a href="track-order.html"><i class="fa-solid fa-chevron-right"></i> Track Order</a></li>
+                <li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+                <li><a href="privacy.html"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+                <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+                <li><a href="return.html"><i class="fa-solid fa-chevron-right"></i> Return Policy</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h3><i class="fa-solid fa-address-card"></i> Contact Info</h3>
+            <ul>
+                <li><i class="fa-solid fa-phone"></i> <a href="tel:03324046775">0332 4046775</a></li>
+                <li><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/923324046775" target="_blank">WhatsApp: 0332 4046775</a></li>
+                <li><i class="fa-regular fa-envelope"></i> <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a></li>
+                <li><i class="fa-solid fa-location-dot"></i> Pakistan</li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h3><i class="fa-solid fa-credit-card"></i> Payment Methods</h3>
+            <ul>
+                <li><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery (COD)</li>
+                <li><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</li>
+                <li><i class="fa-solid fa-user"></i> Account: Naveed Ullah</li>
+            </ul>
+            <div class="payment-icons" style="margin-top: 15px;">
+                <i class="fa-brands fa-cc-visa"></i>
+                <i class="fa-brands fa-cc-mastercard"></i>
+                <i class="fa-solid fa-mobile-alt"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2026 Adnan Deals. All Rights Reserved. | Designed with <i class="fa-solid fa-heart" style="color: #f97316;"></i> for Pakistan</p>
+    </div>
+</footer>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div class="cart-overlay"></div>
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3>
+            <i class="fa-solid fa-xmark close-cart"></i>
+        </div>
+        
+        <div class="cart-items">
+            <div class="empty-cart">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <p>Your cart is empty</p>
+                <button class="btn-primary" onclick="closeCartDrawer()">Continue Shopping</button>
+            </div>
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span>₨ 0</span>
+            </div>
+            
+            <div class="payment-methods">
+                <h4><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+                <div class="payment-option selected" data-method="cod">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <span>Cash on Delivery (COD)</span>
+                </div>
+                <div class="payment-option" data-method="easypaisa">
+                    <i class="fa-solid fa-mobile-alt"></i>
+                    <span>EasyPaisa</span>
+                </div>
+                <div class="easypaisa-details" style="display: none;">
+                    <small>📞 Send payment to: <strong>0334 8006033</strong> (Naveed Ullah)</small>
+                </div>
+            </div>
+            
+            <div class="order-form">
+                <input type="text" id="order-name" placeholder="Full Name *" required>
+                <input type="tel" id="order-phone" placeholder="Phone Number *" required>
+                <input type="tel" id="order-whatsapp" placeholder="WhatsApp Number (Optional)">
+                <input type="text" id="order-city" placeholder="City *" required>
+                <textarea id="order-address" placeholder="Complete Address *" rows="2" required></textarea>
+                <input type="text" id="order-landmark" placeholder="Landmark *" required>
+                <!-- Transaction ID Field - Only visible for EasyPaisa -->
+                <div id="transaction-id-container" class="transaction-id-field" style="display: none;">
+                    <input type="text" id="order-transaction-id" placeholder="EasyPaisa Transaction ID * (After payment)">
+                </div>
+            </div>
+            
+            <button class="place-order-btn">
+                <i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE SEARCH MODAL ==================== -->
+    <div class="search-modal">
+        <div class="search-modal-header">
+            <h3><i class="fa-solid fa-search"></i> Search Products</h3>
+            <i class="fa-solid fa-xmark close-search"></i>
+        </div>
+        <input type="text" class="search-modal-input" placeholder="What are you looking for?">
+        <div class="search-modal-results"></div>
+    </div>
+
+    <!-- ==================== LIGHTBOX ==================== -->
+    <div class="lightbox" id="lightbox">
+        <i class="fa-solid fa-xmark lightbox-close"></i>
+        <img id="lightbox-img" src="" alt="Enlarged Image">
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Firebase Initialization -->
+    <script>
+        // Firebase Configuration (Your Config)
+        const firebaseConfig = {
+  apiKey: "AIzaSyBezo_M2iiwq7GMsVB19uXUlXJVqv8EQgM",
+  authDomain: "adnan-deals-reviews.firebaseapp.com",
+  projectId: "adnan-deals-reviews",
+  storageBucket: "adnan-deals-reviews.firebasestorage.app",
+  messagingSenderId: "817806017310",
+  appId: "1:817806017310:web:04fd5a43acf0fad0f4bf0f",
+  measurementId: "G-46SFXYJBRG"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+    </script>
+    <!-- Product Detail Page Script -->
+<script>
+    // ========== FORCE SCROLL TO TOP ==========
+    window.scrollTo(0, 0);
+    if (history.scrollRestoration) {
+        history.scrollRestoration = 'manual';
+    }
+    
+    let currentProduct = null;
+    let currentQuantity = 1;
+    let currentRating = 0;
+     let productReviews = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // ========== DESKTOP SEARCH WITH ENTER KEY ==========
+            const desktopSearchInput = document.getElementById('desktop-search-input');
+            
+            if (desktopSearchInput) {
+                desktopSearchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const query = this.value.trim();
+                        if (query) {
+                            if (window.handleSearch) {
+                                window.handleSearch(query);
+                            }
+                            const suggestions = document.querySelector('.search-suggestions');
+                            if (suggestions) suggestions.style.display = 'none';
+                        }
+                    }
+                });
+            }
+            
+            // ========== MOBILE SEARCH MODAL WITH ENTER KEY ==========
+            const searchModalInput = document.querySelector('.search-modal-input');
+            const searchModalResults = document.querySelector('.search-modal-results');
+            const searchIconMobile = document.getElementById('search-icon-mobile');
+            const searchModal = document.querySelector('.search-modal');
+            const closeSearch = document.querySelector('.close-search');
+            
+            function openSearchModalFunc() {
+                if (searchModal) searchModal.classList.add('active');
+                if (searchModalInput) searchModalInput.focus();
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeSearchModalFunc() {
+                if (searchModal) searchModal.classList.remove('active');
+                document.body.style.overflow = '';
+                if (searchModalResults) searchModalResults.innerHTML = '';
+                if (searchModalInput) searchModalInput.value = '';
+            }
+            
+            if (searchIconMobile) searchIconMobile.addEventListener('click', openSearchModalFunc);
+            if (closeSearch) closeSearch.addEventListener('click', closeSearchModalFunc);
+            if (searchModal) {
+                searchModal.addEventListener('click', (e) => {
+                    if (e.target === searchModal) closeSearchModalFunc();
+                });
+            }
+            
+            if (searchModalInput) {
+                searchModalInput.addEventListener('input', function(e) {
+                    const query = e.target.value.trim();
+                    
+                    if (query.length < 2) {
+                        if (searchModalResults) searchModalResults.innerHTML = '';
+                        return;
+                    }
+                    
+                    if (window.state && window.state.products) {
+                        const matches = window.state.products.filter(p => 
+                            p.name.toLowerCase().includes(query.toLowerCase()) ||
+                            (p.category && p.category.toLowerCase().includes(query.toLowerCase()))
+                        ).slice(0, 8);
+                        
+                        if (searchModalResults) {
+                            if (matches.length === 0) {
+                                searchModalResults.innerHTML = `
+                                    <div class="no-results">
+                                        <i class="fa-solid fa-search"></i>
+                                        <p>No products found for "${query}"</p>
+                                    </div>
+                                `;
+                            } else {
+                                searchModalResults.innerHTML = matches.map(p => `
+                                    <div class="search-suggestion-item" onclick="handleMobileSearch('${p.name.replace(/'/g, "\\'")}'); closeSearchModalFunc();">
+                                        <img src="${p.mainImage || (window.CONFIG ? window.CONFIG.products.defaultImage : 'https://via.placeholder.com/40x40')}" alt="${p.name}" class="suggestion-img">
+                                        <span class="suggestion-name">${p.name}</span>
+                                    </div>
+                                `).join('');
+                            }
+                        }
+                    }
+                });
+                
+                searchModalInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const query = this.value.trim();
+                        if (query) {
+                            if (window.handleSearch) {
+                                window.handleSearch(query);
+                            }
+                            closeSearchModalFunc();
+                        }
+                    }
+                });
+            }
+            
+            window.handleMobileSearch = function(query) {
+                if (window.handleSearch) {
+                    window.handleSearch(query);
+                }
+                closeSearchModalFunc();
+            };
+            
+            window.closeSearchModalFunc = closeSearchModalFunc;
+            
+            // ========== SIDEBAR FUNCTIONS ==========
+            const menuIcon = document.getElementById('menu-icon');
+            const sidebar = document.getElementById('mobile-sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const closeSidebar = document.getElementById('close-sidebar');
+            
+            if (menuIcon) menuIcon.addEventListener('click', () => {
+                if (sidebar) sidebar.classList.add('active');
+                if (sidebarOverlay) sidebarOverlay.classList.add('active');
+                document.body.classList.add('sidebar-open');
+            });
+            
+            if (closeSidebar) closeSidebar.addEventListener('click', () => {
+                if (sidebar) sidebar.classList.remove('active');
+                if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            });
+            
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => {
+                if (sidebar) sidebar.classList.remove('active');
+                if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            });
+            
+            // Update sidebar categories
+            function updateSidebarCategories() {
+                const sidebarCategoriesList = document.getElementById('sidebar-categories-list');
+                if (sidebarCategoriesList && window.CONFIG && window.CONFIG.categories) {
+                    sidebarCategoriesList.innerHTML = window.CONFIG.categories.filter(function(cat) { return cat.id !== 'Hot Selling / Offers'; }).map(cat => `
+                        <a href="#" class="sidebar-category-item" data-category="${cat.id}">
+                            <i class="${cat.icon}"></i>
+                            <span>${cat.name}</span>
+                        </a>
+                    `).join('');
+                    
+                    document.querySelectorAll('.sidebar-category-item').forEach(item => {
+                        item.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const category = item.dataset.category;
+                            if (window.setCategory) window.setCategory(category);
+                            if (sidebar) sidebar.classList.remove('active');
+                            if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+                            document.body.classList.remove('sidebar-open');
+                            window.location.href = 'index.html';
+                        });
+                    });
+                }
+            }
+            
+            const sidebarAllProducts = document.getElementById('sidebar-all-products');
+            if (sidebarAllProducts) {
+                sidebarAllProducts.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (window.setCategory) window.setCategory('all');
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            setTimeout(updateSidebarCategories, 500);
+            
+            // Get product from localStorage
+            const savedProduct = localStorage.getItem('selectedProduct');
+            
+            if (savedProduct) {
+                currentProduct = JSON.parse(savedProduct);
+                displayProductDetail(currentProduct);
+                loadRelatedProducts(currentProduct.category);
+                updateOutOfStockUI(currentProduct);
+                initStockAlert(currentProduct);
+                loadReviewsFromFirebase();
+                initStarRating();
+                initSubmitReview();
+            } else {
+                const urlParams = new URLSearchParams(window.location.search);
+                const productId = urlParams.get('id');
+                
+                if (productId && window.state && window.state.products) {
+                    currentProduct = window.state.products.find(p => p.id == productId);
+                    if (currentProduct) {
+                        displayProductDetail(currentProduct);
+                        loadRelatedProducts(currentProduct.category);
+                        updateOutOfStockUI(currentProduct);
+                        initStockAlert(currentProduct);
+                        loadReviewsFromFirebase();
+                        initStarRating();
+                        initSubmitReview();
+                    }
+                } else {
+                    document.getElementById('product-name').innerHTML = 'Product not found';
+                    document.getElementById('product-description').innerHTML = 'Sorry, we could not find this product. Please go back and try again.';
+                }
+            }
+            
+            // Setup quantity buttons
+            const decreaseBtn = document.getElementById('decrease-qty');
+            const increaseBtn = document.getElementById('increase-qty');
+            
+            if (decreaseBtn) {
+                decreaseBtn.addEventListener('click', () => {
+                    if (currentQuantity > 1) {
+                        currentQuantity--;
+                        document.getElementById('quantity-display').textContent = currentQuantity;
+                    }
+                });
+            }
+            
+            if (increaseBtn) {
+                increaseBtn.addEventListener('click', () => {
+                    if (currentProduct && currentQuantity < (currentProduct.stock || 99) && currentProduct.stock > 0) {
+                        currentQuantity++;
+                        document.getElementById('quantity-display').textContent = currentQuantity;
+                    }
+                });
+            }
+            
+            // Add to cart button
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
+            if (addToCartBtn) {
+                addToCartBtn.addEventListener('click', () => {
+                    if (currentProduct && currentProduct.stock > 0) {
+                        window.addToCart(currentProduct.id, currentQuantity);
+                    } else {
+                        showToast(`${currentProduct?.name || 'Product'} is out of stock!`, 'error');
+                    }
+                });
+            }
+            
+            // Buy now button
+            const buyNowBtn = document.getElementById('buy-now-btn');
+            if (buyNowBtn) {
+                buyNowBtn.addEventListener('click', () => {
+                    if (currentProduct && currentProduct.stock > 0) {
+                        window.addToCart(currentProduct.id, currentQuantity);
+                        window.openCartDrawer();
+                    } else {
+                        showToast(`${currentProduct?.name || 'Product'} is out of stock!`, 'error');
+                    }
+                });
+            }
+            
+            // Lightbox
+            const mainImage = document.getElementById('main-image');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxClose = document.querySelector('.lightbox-close');
+            
+            mainImage?.addEventListener('click', () => {
+                const imgSrc = document.getElementById('main-image-img').src;
+                if (imgSrc) {
+                    lightboxImg.src = imgSrc;
+                    lightbox.classList.add('active');
+                }
+            });
+            
+            lightboxClose?.addEventListener('click', () => {
+                lightbox.classList.remove('active');
+            });
+            
+            lightbox?.addEventListener('click', (e) => {
+                if (e.target === lightbox) {
+                    lightbox.classList.remove('active');
+                }
+            });
+            
+            // ========== PAYMENT METHOD TOGGLE WITH TRANSACTION ID FIELD ==========
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            const easypaisaDetails = document.querySelector('.easypaisa-details');
+            const transactionIdContainer = document.getElementById('transaction-id-container');
+            const transactionIdInput = document.getElementById('order-transaction-id');
+            
+            function updateTransactionIdField(method) {
+                if (method === 'easypaisa') {
+                    if (transactionIdContainer) {
+                        transactionIdContainer.style.display = 'block';
+                    }
+                    if (transactionIdInput) {
+                        transactionIdInput.required = true;
+                    }
+                } else {
+                    if (transactionIdContainer) {
+                        transactionIdContainer.style.display = 'none';
+                    }
+                    if (transactionIdInput) {
+                        transactionIdInput.required = false;
+                        transactionIdInput.value = '';
+                    }
+                }
+            }
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const method = this.dataset.method;
+                    
+                    if (easypaisaDetails) {
+                        easypaisaDetails.style.display = method === 'easypaisa' ? 'block' : 'none';
+                    }
+                    
+                    updateTransactionIdField(method);
+                });
+            });
+            
+            updateTransactionIdField('cod');
+            if (easypaisaDetails) easypaisaDetails.style.display = 'none';
+        });
+        
+        // ==================== STOCK ALERT (WhatsApp Notification) ====================
+        function initStockAlert(product) {
+            const stockAlertContainer = document.getElementById('stock-alert-container');
+            const alertBtn = document.getElementById('alert-btn');
+            const alertForm = document.getElementById('alert-form');
+            const submitAlert = document.getElementById('submit-alert');
+            const alertEmail = document.getElementById('alert-email');
+            
+            const ADMIN_WHATSAPP = "923324046775";
+            
+            if (product && product.stock <= 0) {
+                if (stockAlertContainer) stockAlertContainer.style.display = 'block';
+            }
+            
+            if (alertBtn) {
+                alertBtn.addEventListener('click', () => {
+                    if (alertForm) alertForm.style.display = 'flex';
+                    if (alertBtn) alertBtn.style.display = 'none';
+                });
+            }
+            
+            if (submitAlert) {
+                submitAlert.addEventListener('click', () => {
+                    const email = alertEmail.value.trim();
+                    if (!email) {
+                        showToast('Please enter your email address', 'error');
+                        return;
+                    }
+                    
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(email)) {
+                        showToast('Please enter a valid email address', 'error');
+                        return;
+                    }
+                    
+                    const message = `🔔 *NEW STOCK ALERT SUBSCRIPTION* 🔔%0A%0A📦 *Product:* ${product.name}%0A📧 *Email:* ${email}%0A📅 *Date:* ${new Date().toLocaleString()}%0A%0A⚠️ This customer wants to be notified when this product is back in stock!`;
+                    const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${message}`;
+                    window.open(whatsappUrl, '_blank');
+                    
+                    let alerts = JSON.parse(localStorage.getItem('stockAlerts') || '[]');
+                    alerts.push({ email: email, product: product.name, date: new Date().toLocaleString() });
+                    localStorage.setItem('stockAlerts', JSON.stringify(alerts));
+                    
+                    showToast(`✅ Subscribed! Please send the WhatsApp message to confirm.`, 'success');
+                    
+                    if (alertForm) alertForm.style.display = 'none';
+                    if (alertBtn) {
+                        alertBtn.textContent = '✓ Subscribed!';
+                        alertBtn.style.display = 'block';
+                        alertBtn.disabled = true;
+                    }
+                });
+            }
+        }
+        
+        function updateOutOfStockUI(product) {
+            const isOutOfStock = product.stock <= 0;
+            const quantitySelector = document.getElementById('quantity-selector');
+            const actionButtons = document.getElementById('action-buttons');
+            const outOfStockMessage = document.getElementById('out-of-stock-message');
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
+            const buyNowBtn = document.getElementById('buy-now-btn');
+            const decreaseQty = document.getElementById('decrease-qty');
+            const increaseQty = document.getElementById('increase-qty');
+            
+            if (isOutOfStock) {
+                if (outOfStockMessage) outOfStockMessage.style.display = 'block';
+                if (quantitySelector) quantitySelector.style.display = 'none';
+                if (actionButtons) actionButtons.style.display = 'none';
+                if (addToCartBtn) addToCartBtn.disabled = true;
+                if (buyNowBtn) buyNowBtn.disabled = true;
+                if (decreaseQty) decreaseQty.disabled = true;
+                if (increaseQty) increaseQty.disabled = true;
+            } else {
+                if (outOfStockMessage) outOfStockMessage.style.display = 'none';
+                if (quantitySelector) quantitySelector.style.display = 'flex';
+                if (actionButtons) actionButtons.style.display = 'flex';
+                if (addToCartBtn) addToCartBtn.disabled = false;
+                if (buyNowBtn) buyNowBtn.disabled = false;
+                if (decreaseQty) decreaseQty.disabled = false;
+                if (increaseQty) increaseQty.disabled = false;
+            }
+        }
+        
+        function displayProductDetail(product) {
+            const thumbnailSkeleton = document.getElementById('thumbnail-skeleton');
+            const thumbnailList = document.getElementById('thumbnail-list');
+            
+            if (thumbnailSkeleton) {
+                thumbnailSkeleton.style.display = 'flex';
+            }
+            
+            document.getElementById('product-name').textContent = product.name;
+            document.getElementById('product-brand').textContent = product.brand || 'Generic';
+            document.getElementById('product-description').textContent = product.description || 'No description available.';
+            document.getElementById('delivery-info').textContent = product.delivery || CONFIG.shipping.deliveryMessage;
+            
+            document.getElementById('current-price').textContent = CONFIG.formatPrice(product.price);
+            
+            if (product.oldPrice && product.oldPrice > product.price) {
+                document.getElementById('old-price').textContent = CONFIG.formatPrice(product.oldPrice);
+                const discount = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+                document.getElementById('discount-badge').textContent = `-${discount}%`;
+                document.getElementById('discount-badge').style.display = 'inline-block';
+            } else {
+                document.getElementById('old-price').style.display = 'none';
+                document.getElementById('discount-badge').style.display = 'none';
+            }
+            
+            const stockSpan = document.getElementById('stock-status');
+            if (product.stock > 0) {
+                stockSpan.innerHTML = `<span style="color: #10b981;"><i class="fa-solid fa-check-circle"></i> In Stock (${product.stock} available)</span>`;
+            } else {
+                stockSpan.innerHTML = `<span style="color: #ef4444;"><i class="fa-solid fa-times-circle"></i> Out of Stock</span>`;
+            }
+            
+            const starsContainer = document.getElementById('product-stars');
+            const fullStars = Math.floor(product.rating);
+            const halfStar = product.rating % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '<i class="fa-solid fa-star"></i>';
+            if (halfStar) stars += '<i class="fa-solid fa-star-half-alt"></i>';
+            for (let i = 0; i < emptyStars; i++) stars += '<i class="fa-regular fa-star"></i>';
+            
+            starsContainer.innerHTML = stars;
+            var cachedReviews = localStorage.getItem('reviews_' + product.id);
+if (cachedReviews) {
+    var cached = JSON.parse(cachedReviews);
+    document.getElementById('product-rating-count').textContent = product.rating + ' (' + cached.length + ' reviews)';
+} else {
+    document.getElementById('product-rating-count').textContent = product.rating + ' (Loading reviews...)';
+}
+            
+            const mainImage = document.getElementById('main-image-img');
+            mainImage.src = product.mainImage || CONFIG.products.defaultImage;
+            mainImage.alt = product.name;
+            
+            let allImages = [product.mainImage];
+            if (product.extraImages && product.extraImages.length > 0) {
+                allImages = [...allImages, ...product.extraImages];
+            }
+            
+            setTimeout(() => {
+                thumbnailList.innerHTML = allImages.map((img, index) => `
+                    <div class="thumbnail ${index === 0 ? 'active' : ''}" onclick="changeMainImage('${img}', this)">
+                        <img src="${img}" alt="Thumbnail ${index + 1}" loading="lazy">
+                    </div>
+                `).join('');
+                
+                if (thumbnailSkeleton) {
+                    thumbnailSkeleton.style.display = 'none';
+                }
+            }, 200);
+        }
+        
+        function changeMainImage(imageUrl, thumbnailElement) {
+    var mainImg = document.getElementById('main-image-img');
+    
+    // Force reload for same image click
+    mainImg.src = '';
+    setTimeout(function() {
+        mainImg.src = imageUrl;
+    }, 10);
+    
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail').forEach(function(thumb) { 
+        thumb.classList.remove('active'); 
+    });
+    if (thumbnailElement) {
+        thumbnailElement.classList.add('active');
+    }
+    
+    // Update Lightbox image
+    var lightboxImg = document.getElementById('lightbox-img');
+    if (lightboxImg) {
+        lightboxImg.src = imageUrl;
+    }
+}
+        
+        function loadRelatedProducts(category) {
+            console.log('🔍 Loading related products for category:', category);
+            
+            let allProducts = [];
+            
+            if (window.state && window.state.products && window.state.products.length > 0) {
+                allProducts = window.state.products;
+                console.log('📦 Got products from window.state');
+            } else if (window.allProducts && window.allProducts.length > 0) {
+                allProducts = window.allProducts;
+                console.log('📦 Got products from window.allProducts');
+            } else {
+                const cached = localStorage.getItem('adnan_products');
+                if (cached) {
+                    try {
+                        allProducts = JSON.parse(cached);
+                        console.log('📦 Got products from localStorage cache');
+                    } catch(e) {
+                        console.error('Failed to parse cached products');
+                    }
+                }
+            }
+            
+            if (allProducts.length === 0) {
+                console.log('⏳ No products found, retrying in 500ms...');
+                setTimeout(() => loadRelatedProducts(category), 500);
+                return;
+            }
+            
+            if (!currentProduct) {
+                const saved = localStorage.getItem('selectedProduct');
+                if (saved) {
+                    try {
+                        currentProduct = JSON.parse(saved);
+                        console.log('📦 Got currentProduct from localStorage');
+                    } catch(e) {
+                        console.error('Failed to parse currentProduct');
+                    }
+                }
+            }
+            
+            if (!currentProduct) {
+                console.error('❌ No currentProduct found');
+                const relatedGrid = document.getElementById('related-products-grid');
+                if (relatedGrid) {
+                    relatedGrid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">Unable to load related products.</p>';
+                }
+                return;
+            }
+            
+            const targetCategory = String(category || currentProduct.category || '').trim().toLowerCase();
+            
+            const related = allProducts.filter(function(p) {
+                const productCategory = String(p.category || '').trim().toLowerCase();
+                const isSameCategory = productCategory === targetCategory;
+                const isNotCurrent = p.id !== currentProduct.id;
+                return isSameCategory && isNotCurrent;
+            }).slice(0, 4);
+            
+            console.log('🎯 Related products found:', related.length);
+            
+            const relatedGrid = document.getElementById('related-products-grid');
+            
+            if (!relatedGrid) {
+                console.error('❌ related-products-grid element not found!');
+                return;
+            }
+            
+            if (related.length === 0) {
+                relatedGrid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: #64748b;">✨ No related products found in this category.</p>';
+                return;
+            }
+            
+            relatedGrid.innerHTML = related.map(function(product) {
+                const priceFormatted = window.CONFIG ? CONFIG.formatPrice(product.price) : '₨ ' + product.price.toLocaleString();
+                const isOutOfStock = product.stock <= 0;
+                const imageUrl = product.mainImage || (window.CONFIG ? CONFIG.products.defaultImage : 'https://via.placeholder.com/300x300');
+                
+                return `
+                    <div class="product-card" onclick="window.viewProductDetail(${product.id})" style="cursor: pointer;">
+                        ${isOutOfStock ? '<div class="product-badge" style="background:#ef4444;">Out of Stock</div>' : ''}
+                        <div class="product-image">
+                            <img src="${imageUrl}" alt="${product.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image'">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">${product.name.length > 40 ? product.name.substring(0, 37) + '...' : product.name}</div>
+                            <div class="product-price">
+                                <span class="current-price">${priceFormatted}</span>
+                            </div>
+                            <button class="add-to-cart" onclick="event.stopPropagation(); window.addToCart(${product.id}, 1)" ${isOutOfStock ? 'disabled style="background:#94a3b8; cursor:not-allowed;"' : ''}>
+                                <i class="fa-solid fa-cart-plus"></i> ${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function viewProductDetail(productId) {
+            console.log('🔍 viewProductDetail called with:', productId, 'Type:', typeof productId);
+            
+            let allProducts = [];
+            
+            if (window.state && window.state.products && window.state.products.length > 0) {
+                allProducts = window.state.products;
+                console.log('📦 Got from window.state, count:', allProducts.length);
+            } else if (window.allProducts && window.allProducts.length > 0) {
+                allProducts = window.allProducts;
+                console.log('📦 Got from window.allProducts, count:', allProducts.length);
+            } else {
+                const cached = localStorage.getItem('adnan_products');
+                if (cached) {
+                    try {
+                        allProducts = JSON.parse(cached);
+                        console.log('📦 Got from localStorage cache, count:', allProducts.length);
+                    } catch(e) {
+                        console.error('Failed to parse cached products');
+                    }
+                }
+            }
+            
+            if (allProducts.length === 0) {
+                console.error('❌ No products found anywhere!');
+                showToast('Products not loaded yet. Please refresh.', 'error');
+                return;
+            }
+            
+            const searchId = String(productId);
+            const product = allProducts.find(p => String(p.id) === searchId);
+            
+            if (!product) {
+                console.log('Available product IDs:', allProducts.map(p => p.id));
+            }
+            
+            if (product) {
+                console.log('✅ Product found:', product.name);
+                localStorage.setItem('selectedProduct', JSON.stringify(product));
+                window.location.reload();
+            } else {
+                console.error('❌ Product not found for ID:', productId);
+                showToast('Product not found', 'error');
+            }
+        }
+        
+        function showToast(message, type) {
+            const container = document.querySelector('.toast-container');
+            if (!container) return;
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast && toast.parentNode) {
+                    toast.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => {
+                        if (toast && toast.parentNode) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+        
+        // ==================== FIREBASE REVIEWS FUNCTIONS ====================
+        async function loadReviewsFromFirebase() {
+    if (!currentProduct) return;
+    
+    const productId = String(currentProduct.id);
+    const reviewsList = document.getElementById('reviews-list');
+    
+    try {
+        const snapshot = await db.collection('reviews')
+            .where('productId', '==', productId)
+            .get();
+        
+        productReviews = [];
+        snapshot.forEach(doc => {
+            const data = doc.data();
+            productReviews.push({
+                id: doc.id,
+                name: data.name || 'Anonymous',
+                rating: data.rating || 0,
+                message: data.message || '',
+                createdAt: data.createdAt
+            });
+        });
+        
+        // Manually sort (newest first)
+        productReviews.sort((a, b) => {
+            const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(0);
+            const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(0);
+            return dateB - dateA;
+        });
+        
+        displayReviews();
+        updateAverageRating();
+        // Cache reviews for this product
+localStorage.setItem('reviews_' + productId, JSON.stringify(productReviews));
+        
+        if (productReviews.length === 0) {
+            reviewsList.innerHTML = '<p class="no-reviews">✨ No reviews yet. Be the first to review!</p>';
+        }
+    } catch (error) {
+        console.error('Error loading reviews:', error);
+        reviewsList.innerHTML = '<p class="no-reviews">⚠️ Unable to load reviews. Please refresh the page.</p>';
+    }
+}
+        
+        async function addReviewToFirebase(reviewData) {
+            try {
+                await db.collection('reviews').add({
+                    productId: String(currentProduct.id),
+                    productName: currentProduct.name,
+                    name: reviewData.name,
+                    rating: reviewData.rating,
+                    message: reviewData.message,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                return true;
+            } catch (error) {
+                console.error('Error adding review:', error);
+                return false;
+            }
+        }
+        
+      function displayReviews() {
+    const container = document.getElementById('reviews-list');
+    if (!container) return;
+    
+    if (productReviews.length === 0) {
+        container.innerHTML = `
+            <div class="no-reviews">
+                <i class="fa-regular fa-star"></i>
+                <p>No reviews yet. Be the first to review!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = productReviews.map(review => {
+        // Get first letter for avatar
+        const firstLetter = review.name ? review.name.charAt(0).toUpperCase() : 'U';
+        
+        return `
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="reviewer-info">
+                        <div class="reviewer-avatar">${escapeHtml(firstLetter)}</div>
+                        <div>
+                            <div class="reviewer-name">
+                                ${escapeHtml(review.name)}
+                                <span class="verified-badge"><i class="fa-solid fa-check"></i> Verified</span>
+                            </div>
+                            <div class="rating-badge">
+                                <i class="fa-solid fa-star"></i> ${review.rating}/5
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-date">
+                        <i class="fa-regular fa-calendar"></i> ${formatDate(review.createdAt)}
+                    </div>
+                </div>
+                <div class="review-stars">${generateStarHTML(review.rating)}</div>
+                <div class="review-message">
+                    ${escapeHtml(review.message)}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+        
+        function formatDate(timestamp) {
+            if (!timestamp) return new Date().toLocaleDateString();
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleDateString();
+        }
+        
+        function generateStarHTML(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    stars += '<i class="fa-solid fa-star"></i>';
+                } else {
+                    stars += '<i class="fa-regular fa-star"></i>';
+                }
+            }
+            return stars;
+        }
+        
+        function updateAverageRating() {
+    if (productReviews.length === 0) {
+        document.getElementById('avg-rating').textContent = '0.0';
+        document.getElementById('avg-stars').innerHTML = generateStarHTML(0);
+        document.getElementById('review-count').textContent = '(0 reviews)';
+        if (currentProduct) {
+            document.getElementById('product-rating-count').textContent = currentProduct.rating + ' (0 reviews)';
+        }
+        return;
+    }
+    
+    var total = 0;
+    productReviews.forEach(function(r) { total += r.rating; });
+    var avg = total / productReviews.length;
+    document.getElementById('avg-rating').textContent = avg.toFixed(1);
+    document.getElementById('avg-stars').innerHTML = generateStarHTML(Math.round(avg));
+    document.getElementById('review-count').textContent = '(' + productReviews.length + ' reviews)';
+    if (currentProduct) {
+        document.getElementById('product-rating-count').textContent = currentProduct.rating + ' (' + productReviews.length + ' reviews)';
+    }
+}
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function initStarRating() {
+            const stars = document.querySelectorAll('.star-rating i');
+            let currentRating = 0;
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    currentRating = parseInt(this.dataset.rating);
+                    stars.forEach(s => {
+                        if (parseInt(s.dataset.rating) <= currentRating) {
+                            s.classList.add('active');
+                            s.classList.remove('fa-regular');
+                            s.classList.add('fa-solid');
+                        } else {
+                            s.classList.remove('active');
+                            s.classList.remove('fa-solid');
+                            s.classList.add('fa-regular');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseenter', function() {
+                    const hoverRating = parseInt(this.dataset.rating);
+                    stars.forEach(s => {
+                        if (parseInt(s.dataset.rating) <= hoverRating) {
+                            s.classList.add('fa-solid');
+                            s.classList.remove('fa-regular');
+                        } else {
+                            s.classList.remove('fa-solid');
+                            s.classList.add('fa-regular');
+                        }
+                    });
+                });
+            });
+            
+            const container = document.querySelector('.star-rating');
+            if (container) {
+                container.addEventListener('mouseleave', function() {
+                    stars.forEach(s => {
+                        if (parseInt(s.dataset.rating) <= currentRating) {
+                            s.classList.add('fa-solid');
+                            s.classList.remove('fa-regular');
+                        } else {
+                            s.classList.remove('fa-solid');
+                            s.classList.add('fa-regular');
+                        }
+                    });
+                });
+            }
+            
+            window.currentReviewRating = currentRating;
+        }
+        
+        function initSubmitReview() {
+    const submitBtn = document.getElementById('submit-review');
+    if (!submitBtn) return;
+    
+    submitBtn.addEventListener('click', async function() {
+        const name = document.getElementById('reviewer-name')?.value.trim();
+        const message = document.getElementById('review-message')?.value.trim();
+        
+        let currentRating = 0;
+        document.querySelectorAll('.star-rating i').forEach(star => {
+            if (star.classList.contains('active')) {
+                currentRating = parseInt(star.dataset.rating);
+            }
+        });
+        
+        if (!name) {
+            showToast('Please enter your name', 'error');
+            return;
+        }
+        
+        if (!message) {
+            showToast('Please write your review', 'error');
+            return;
+        }
+        
+        if (currentRating === 0) {
+            showToast('Please select a rating', 'error');
+            return;
+        }
+        
+        // Save form data
+        const formData = {
+            name: name,
+            rating: currentRating,
+            message: message
+        };
+        
+        // Disable button and show loading
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-pulse"></i> Submitting...';
+        
+        // Clear form
+        document.getElementById('reviewer-name').value = '';
+        document.getElementById('review-message').value = '';
+        document.querySelectorAll('.star-rating i').forEach(s => {
+            s.classList.remove('active', 'fa-solid');
+            s.classList.add('fa-regular');
+        });
+        
+        // Show toast
+        showToast('Submitting your review...', 'info');
+        
+        // Save to Firebase (wait for it to complete)
+        const success = await addReviewToFirebase(formData);
+        
+        if (success) {
+            showToast('Review submitted successfully!', 'success');
+            localStorage.removeItem('reviews_' + currentProduct.id);
+            await loadReviewsFromFirebase();
+        } else {
+            showToast('Failed to submit. Please try again.', 'error');
+        }
+        
+        // Re-enable button
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Review';
+    });
+}
+        
+        window.changeMainImage = changeMainImage;
+        window.viewProductDetail = viewProductDetail;
+        window.showToast = showToast;
+        window.addToCart = window.addToCart;
+        window.openCartDrawer = window.openCartDrawer;
+    </script>
+    <!-- Chatbot Styles and Script -->
+    <link rel="stylesheet" href="chatbot.css">
+    <script src="chatbot.js"></script>
+</body>
+</html> 

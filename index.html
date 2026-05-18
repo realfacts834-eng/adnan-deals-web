@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Adnan Deals - Your Trusted Online Shopping Partner. Shop Kitchen & Dining, Kids & Toys, Home & Lifestyle, Gadgets & Electronics, Health & Beauty, Mobile Accessories, Fashion & Apparel with Free Delivery across Pakistan.">
+    <meta name="keywords" content="online shopping, ecommerce, pakistan, kitchen, toys, home, gadgets, health, beauty, mobile accessories, fashion, deals, Adnan Deals">
+    <meta name="author" content="Adnan Deals">
+    <meta name="theme-color" content="#1e3a8a">
+    
+    <title>Adnan Deals - Online Shopping Store Pakistan</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- Font Awesome 6 (Free Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Mobile Sidebar Styles */
+        .mobile-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            background: white;
+            z-index: 2000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .mobile-sidebar.active {
+            transform: translateX(0);
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        
+        .close-sidebar {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-logo img {
+            height: 40px;
+        }
+        
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+        
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            transition: background 0.2s;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .sidebar-menu-item:hover {
+            background: #fef3c7;
+        }
+        
+        .sidebar-menu-item i {
+            width: 24px;
+            color: #f97316;
+        }
+        
+        .sidebar-categories {
+            padding: 10px 0;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 10px;
+        }
+        
+        .sidebar-category-title {
+            padding: 12px 20px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        
+        .sidebar-category-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px 10px 45px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .sidebar-category-item:hover {
+            background: #fef3c7;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        /* Search Suggestion Styles */
+        .search-suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .search-suggestion-item:hover {
+            background: #fef3c7;
+        }
+        
+        .suggestion-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+        
+        .suggestion-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+            flex: 1;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+        
+        .no-results i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+        }
+        
+        body.sidebar-open {
+            overflow: hidden;
+        }
+        
+        /* ==================== WHATSAPP FLOATING BUTTON ==================== */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            width: 65px;
+            height: 65px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            animation: heartbeat 1.5s ease infinite;
+            text-decoration: none;
+        }
+        
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.5);
+        }
+        
+        .whatsapp-float i {
+            font-size: 36px;
+            color: white;
+        }
+        
+        .whatsapp-float::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #25D366;
+            animation: pulse-glow-whatsapp 1.5s ease infinite;
+            z-index: -1;
+        }
+        
+        @keyframes pulse-glow-whatsapp {
+            0% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+            70% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.08); }
+            35% { transform: scale(1.05); }
+            50% { transform: scale(1.12); }
+            65% { transform: scale(1.08); }
+            75% { transform: scale(1.05); }
+        }
+        
+        @media (max-width: 640px) {
+            .whatsapp-float {
+                width: 55px;
+                height: 55px;
+                bottom: 20px;
+                right: 15px;
+            }
+            .whatsapp-float i {
+                font-size: 30px;
+            }
+        }
+        
+        /* Rating Stars Color Fix */
+        .stars i.fa-star,
+        .stars i.fa-star-half-alt,
+        .stars i.active {
+            color: #fbbf24 !important;
+        }
+        
+        .stars i.fa-regular.fa-star {
+            color: #cbd5e1;
+        }
+        
+        .product-rating .stars i.fa-star,
+        .product-rating .stars i.fa-star-half-alt {
+            color: #fbbf24;
+        }
+        
+        /* Transaction ID Field Style */
+        .transaction-id-field {
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-id-field input {
+            border: 1px solid #f97316 !important;
+            background: #fff8f0 !important;
+        }
+        
+        /* View All Button Style */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .section-header .section-title {
+            margin-bottom: 0;
+            text-align: left;
+        }
+        
+        .section-header .section-title::after {
+            left: 0;
+            transform: translateX(0);
+        }
+        
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .view-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30,58,138,0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .section-header .section-title {
+                text-align: center;
+            }
+            .section-header .section-title::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-container container">
+            <!-- Mobile Menu Icon -->
+            <div class="menu-icon" id="menu-icon">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            
+            <!-- Logo -->
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" class="logo-img" onerror="this.src='https://via.placeholder.com/150x50?text=Adnan+Deals'">
+                <span class="logo-text">Adnan Deals</span>
+            </a>
+            
+            <!-- Desktop Search Bar -->
+            <div class="desktop-search">
+                <div class="search-wrapper">
+                    <input type="text" placeholder="Search products... 🔍" id="desktop-search-input">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <div class="search-suggestions"></div>
+                </div>
+            </div>
+            
+            <!-- Header Actions -->
+<div class="header-actions">
+    <div class="search-icon-mobile" id="search-icon-mobile">
+        <i class="fa-solid fa-search"></i>
+    </div>
+    <div class="cart-icon" id="cart-icon">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="cart-count">0</span>
+    </div>
+    <div class="user-icon">
+        <i class="fa-solid fa-user"></i>
+    </div>
+</div>
+          
+    </header>
+
+    <!-- ==================== MOBILE SIDEBAR ==================== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="mobile-sidebar" id="mobile-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" onerror="this.src='https://via.placeholder.com/40x40?text=AD'">
+                <h3>Adnan Deals</h3>
+            </div>
+            <i class="fa-solid fa-xmark close-sidebar" id="close-sidebar"></i>
+        </div>
+        
+        <div class="sidebar-menu">
+    <a href="index" class="sidebar-menu-item">
+        <i class="fa-solid fa-home"></i>
+        <span>Home</span>
+    </a>
+    <a href="about" class="sidebar-menu-item">
+        <i class="fa-solid fa-info-circle"></i>
+        <span>About Us</span>
+    </a>
+    <a href="track-order" class="sidebar-menu-item">
+        <i class="fa-solid fa-truck-fast"></i>
+        <span>Track Order</span>
+    </a>
+    <a href="contact" class="sidebar-menu-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Contact Us</span>
+    </a>
+    <a href="terms" class="sidebar-menu-item">
+        <i class="fa-solid fa-file-contract"></i>
+        <span>Terms & Condition</span>
+    </a>
+    <a href="privacy" class="sidebar-menu-item">
+        <i class="fa-solid fa-lock"></i>
+        <span>Privacy Policy</span>
+    </a>
+    <a href="return" class="sidebar-menu-item">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span>Return Policy</span>
+    </a>
+    <a href="#" class="sidebar-menu-item" id="sidebar-all-products">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>All Products</span>
+    </a>
+    <a href="offers" class="sidebar-menu-item">
+    <i class="fa-solid fa-tag"></i>
+    <span>Offers</span>
+</a>
+</div>
+        
+        <div class="sidebar-categories">
+            <div class="sidebar-category-title">
+                <i class="fa-solid fa-grid-2"></i> Shop by Category
+            </div>
+            <div id="sidebar-categories-list">
+                </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div><i class="fa-solid fa-phone"></i> 0332 4046775</div>
+            <div><i class="fa-brands fa-whatsapp"></i> 0332 4046775</div>
+            <div><i class="fa-regular fa-envelope"></i> adnansdeals@gmail.com</div>
+            <hr style="margin: 10px 0; border-color: #e2e8f0;">
+            <div><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</div>
+            <div><i class="fa-solid fa-user"></i> Naveed Ullah</div>
+        </div>
+    </div>
+
+
+    <!-- Dark Mode Toggle Button -->
+<button class="dark-mode-toggle" id="dark-mode-toggle">
+    <i class="fa-solid fa-moon"></i>
+</button>
+
+<!-- Chatbot Button (NEW - Add this) -->
+<div class="chatbot-button" id="chatbot-button">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/923324046775?text=Assalamu%20Alaikum!..." 
+   class="whatsapp-float" target="_blank">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+    <!-- ==================== HERO BANNER SLIDER ==================== -->
+    <section class="hero-slider container">
+        <div class="slider-container">
+            <!-- Slides will be injected by JavaScript -->
+        </div>
+        <button class="slider-prev"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="slider-next"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="slider-dots"></div>
+    </section>
+
+    <!-- ==================== CATEGORIES SECTION ==================== -->
+    <section class="categories-section container">
+        <h2 class="section-title">
+            <i class="fa-solid fa-grid-2"></i> Shop by Category
+        </h2>
+        <div class="categories-wrapper">
+            <div class="categories-list">
+                <!-- Categories will be injected by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PRODUCTS SECTION WITH VIEW ALL BUTTON ==================== -->
+    <section class="products-section container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fa-solid fa-tag"></i> Featured Products
+            </h2>
+            <button class="view-all-btn" id="view-all-products-btn">
+                <i class="fa-solid fa-eye"></i> View All Products
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="products-grid" id="products-grid">
+            <!-- Products will be injected by JavaScript -->
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-container">
+            <!-- About Section -->
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-store"></i> Adnan Deals</h3>
+                <p>Your trusted online shopping partner offering quality products at competitive prices with fast delivery across Pakistan.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="https://www.youtube.com/@pawhaven_wild" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+    <h3><i class="fa-solid fa-link"></i> Quick Links</h3>
+    <ul>
+        <li><a href="about.html"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
+        <li><a href="track-order.html"><i class="fa-solid fa-chevron-right"></i> Track Order</a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+        <li><a href="privacy.html"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+        <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+        <li><a href="return.html"><i class="fa-solid fa-chevron-right"></i> Return Policy</a></li>
+        
+    </ul>
+</div>
+
+            
+            <!-- Contact Info -->
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-address-card"></i> Contact Info</h3>
+                <ul>
+                    <li><i class="fa-solid fa-phone"></i> <a href="tel:03324046775">0332 4046775</a></li>
+                    <li><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/923324046775" target="_blank">WhatsApp: 0332 4046775</a></li>
+                    <li><i class="fa-regular fa-envelope"></i> <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a></li>
+                    <li><i class="fa-solid fa-location-dot"></i> Pakistan</li>
+                </ul>
+            </div>
+            
+            <!-- EasyPaisa & Payment -->
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-credit-card"></i> Payment Methods</h3>
+                <ul>
+                    <li><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery (COD)</li>
+                    <li><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</li>
+                    <li><i class="fa-solid fa-user"></i> Account: Naveed Ullah</li>
+                </ul>
+                <div class="payment-icons" style="margin-top: 15px;">
+                    <i class="fa-brands fa-cc-visa"></i>
+                    <i class="fa-brands fa-cc-mastercard"></i>
+                    <i class="fa-solid fa-mobile-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Adnan Deals. All Rights Reserved. | Designed with <i class="fa-solid fa-heart" style="color: #f97316;"></i> for Pakistan</p>
+        </div>
+    </footer>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div class="cart-overlay"></div>
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3>
+            <i class="fa-solid fa-xmark close-cart"></i>
+        </div>
+        
+        <div class="cart-items">
+            <!-- Cart items will be injected by JavaScript -->
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span>₨ 0</span>
+            </div>
+            
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <h4><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+                <div class="payment-option selected" data-method="cod">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <span>Cash on Delivery (COD)</span>
+                </div>
+                <div class="payment-option" data-method="easypaisa">
+                    <i class="fa-solid fa-mobile-alt"></i>
+                    <span>EasyPaisa</span>
+                </div>
+                <div class="easypaisa-details" style="display: none;">
+                    <small>📞 Send payment to: <strong>0334 8006033</strong> (Naveed Ullah)</small>
+                </div>
+            </div>
+            
+            <!-- Order Form -->
+            <div class="order-form">
+                <input type="text" id="order-name" placeholder="Full Name *" required>
+                <input type="tel" id="order-phone" placeholder="Phone Number *" required>
+                <input type="tel" id="order-whatsapp" placeholder="WhatsApp Number (Optional)">
+                <input type="text" id="order-city" placeholder="City *" required>
+                <textarea id="order-address" placeholder="Complete Address *" rows="2" required></textarea>
+                <input type="text" id="order-landmark" placeholder="Landmark *" required>
+                <!-- Transaction ID Field - Only visible for EasyPaisa -->
+                <div id="transaction-id-container" class="transaction-id-field" style="display: none;">
+                    <input type="text" id="order-transaction-id" placeholder="EasyPaisa Transaction ID * (After payment)">
+                </div>
+            </div>
+            
+            <button class="place-order-btn">
+                <i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE SEARCH MODAL ==================== -->
+    <div class="search-modal">
+        <div class="search-modal-header">
+            <h3><i class="fa-solid fa-search"></i> Search Products</h3>
+            <i class="fa-solid fa-xmark close-search"></i>
+        </div>
+        <input type="text" class="search-modal-input" placeholder="What are you looking for?">
+        <div class="search-modal-results"></div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+
+    
+    <script src="config.js"></script>
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBezo_M2iiwq7GMsVB19uXUlXJVqv8EQgM",
+        authDomain: "adnan-deals-reviews.firebaseapp.com",
+        projectId: "adnan-deals-reviews",
+        storageBucket: "adnan-deals-reviews.firebasestorage.app",
+        messagingSenderId: "817806017310",
+        appId: "1:817806017310:web:04fd5a43acf0fad0f4bf0f",
+        measurementId: "G-46SFXYJBRG"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+</script>
+<script src="script.js"></script>
+    
+    
+    
+    <!-- Additional inline script for sidebar, search, and VIEW ALL -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ========== VIEW ALL BUTTON FUNCTIONALITY ==========
+            const viewAllBtn = document.getElementById('view-all-products-btn');
+            let showingAll = false;
+            
+            if (viewAllBtn) {
+                viewAllBtn.addEventListener('click', function() {
+                    if (window.state && window.state.filteredProducts) {
+                        const allProducts = window.state.products;
+                        const currentDisplay = window.state.filteredProducts;
+                        
+                        if (!showingAll) {
+                            // Show all products
+                            window.state.filteredProducts = allProducts;
+                            if (window.displayProducts) {
+                                window.displayProducts();
+                            }
+                            this.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Show Less <i class="fa-solid fa-arrow-left"></i>';
+                            showingAll = true;
+                        } else {
+                            // Reset to filtered products (based on current category/search)
+                            if (window.filterProducts) {
+                                window.filterProducts();
+                            }
+                            this.innerHTML = '<i class="fa-solid fa-eye"></i> View All Products <i class="fa-solid fa-arrow-right"></i>';
+                            showingAll = false;
+                        }
+                    }
+                });
+            }
+            
+            // ========== DEBAR FUNCTIONS ==========
+            const menuIcon = document.getElementById('menu-icon');
+            const sidebar = document.getElementById('mobile-sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const closeSidebar = document.getElementById('close-sidebar');
+            
+            function openSidebar() {
+                sidebar.classList.add('active');
+                sidebarOverlay.classList.add('active');
+                document.body.classList.add('sidebar-open');
+            }
+            
+            function closeSidebarFunc() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            }
+            
+            if (menuIcon) menuIcon.addEventListener('click', openSidebar);
+            if (closeSidebar) closeSidebar.addEventListener('click', closeSidebarFunc);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebarFunc);
+            
+            // ========== SIDEBAR CATEGORIES ==========
+            function updateSidebarCategories() {
+                const sidebarCategoriesList = document.getElementById('sidebar-categories-list');
+                if (sidebarCategoriesList && window.CONFIG && window.CONFIG.categories) {
+                    sidebarCategoriesList.innerHTML = window.CONFIG.categories.filter(function(cat) { return cat.id !== 'Hot Selling / Offers'; }).map(cat => `
+                        <a href="#" class="sidebar-category-item" data-category="${cat.id}">
+                            <i class="${cat.icon}"></i>
+                            <span>${cat.name}</span>
+                        </a>
+                    `).join('');
+                    
+                    document.querySelectorAll('.sidebar-category-item').forEach(item => {
+                        item.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const category = item.dataset.category;
+                            if (window.setCategory) {
+                                window.setCategory(category);
+                                closeSidebarFunc();
+                                // Reset view all button state
+                                if (viewAllBtn && showingAll) {
+                                    viewAllBtn.innerHTML = '<i class="fa-solid fa-eye"></i> View All Products <i class="fa-solid fa-arrow-right"></i>';
+                                    showingAll = false;
+                                }
+                            }
+                        });
+                    });
+                }
+            }
+            
+            setTimeout(updateSidebarCategories, 1000);
+            
+            const sidebarAllProducts = document.getElementById('sidebar-all-products');
+            if (sidebarAllProducts) {
+                sidebarAllProducts.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (window.setCategory) {
+                        window.setCategory('all');
+                        closeSidebarFunc();
+                        if (viewAllBtn && showingAll) {
+                            viewAllBtn.innerHTML = '<i class="fa-solid fa-eye"></i> View All Products <i class="fa-solid fa-arrow-right"></i>';
+                            showingAll = false;
+                        }
+                    }
+                });
+            }
+            
+            // ========== DESKTOP SEARCH WITH ENTER KEY ==========
+            const desktopSearchInput = document.getElementById('desktop-search-input');
+            
+            if (desktopSearchInput) {
+                desktopSearchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const query = this.value.trim();
+                        if (query) {
+                            if (window.handleSearch) {
+                                window.handleSearch(query);
+                            }
+                            const suggestions = document.querySelector('.search-suggestions');
+                            if (suggestions) suggestions.style.display = 'none';
+                            // Reset view all button state on search
+                            if (viewAllBtn && showingAll) {
+                                viewAllBtn.innerHTML = '<i class="fa-solid fa-eye"></i> View All Products <i class="fa-solid fa-arrow-right"></i>';
+                                showingAll = false;
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // ========== MOBILE SEARCH MODAL WITH SMALL IMAGES AND ENTER KEY ==========
+            const searchModalInput = document.querySelector('.search-modal-input');
+            const searchModalResults = document.querySelector('.search-modal-results');
+            const searchIconMobile = document.getElementById('search-icon-mobile');
+            const searchModal = document.querySelector('.search-modal');
+            const closeSearch = document.querySelector('.close-search');
+            
+            function openSearchModalFunc() {
+                if (searchModal) searchModal.classList.add('active');
+                if (searchModalInput) searchModalInput.focus();
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeSearchModalFunc() {
+                if (searchModal) searchModal.classList.remove('active');
+                document.body.style.overflow = '';
+                if (searchModalResults) searchModalResults.innerHTML = '';
+                if (searchModalInput) searchModalInput.value = '';
+            }
+            
+            if (searchIconMobile) searchIconMobile.addEventListener('click', openSearchModalFunc);
+            if (closeSearch) closeSearch.addEventListener('click', closeSearchModalFunc);
+            if (searchModal) {
+                searchModal.addEventListener('click', (e) => {
+                    if (e.target === searchModal) closeSearchModalFunc();
+                });
+            }
+            
+            if (searchModalInput) {
+                searchModalInput.addEventListener('input', function(e) {
+                    const query = e.target.value.trim();
+                    
+                    if (query.length < 2) {
+                        if (searchModalResults) searchModalResults.innerHTML = '';
+                        return;
+                    }
+                    
+                    if (window.state && window.state.products) {
+                        const matches = window.state.products.filter(p => 
+                            p.name.toLowerCase().includes(query.toLowerCase()) ||
+                            (p.category && p.category.toLowerCase().includes(query.toLowerCase()))
+                        ).slice(0, 8);
+                        
+                        if (searchModalResults) {
+                            if (matches.length === 0) {
+                                searchModalResults.innerHTML = `
+                                    <div class="no-results">
+                                        <i class="fa-solid fa-search"></i>
+                                        <p>No products found for "${query}"</p>
+                                    </div>
+                                `;
+                            } else {
+                                searchModalResults.innerHTML = matches.map(p => `
+                                    <div class="search-suggestion-item" onclick="handleMobileSearch('${p.name.replace(/'/g, "\\'")}'); closeSearchModalFunc();">
+                                        <img src="${p.mainImage || (window.CONFIG ? window.CONFIG.products.defaultImage : 'https://via.placeholder.com/40x40')}" alt="${p.name}" class="suggestion-img">
+                                        <span class="suggestion-name">${p.name}</span>
+                                    </div>
+                                `).join('');
+                            }
+                        }
+                    }
+                });
+                
+                searchModalInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const query = this.value.trim();
+                        if (query) {
+                            if (window.handleSearch) {
+                                window.handleSearch(query);
+                            }
+                            closeSearchModalFunc();
+                            if (viewAllBtn && showingAll) {
+                                viewAllBtn.innerHTML = '<i class="fa-solid fa-eye"></i> View All Products <i class="fa-solid fa-arrow-right"></i>';
+                                showingAll = false;
+                            }
+                        }
+                    }
+                });
+            }
+            
+            window.handleMobileSearch = function(query) {
+                if (window.handleSearch) {
+                    window.handleSearch(query);
+                }
+                closeSearchModalFunc();
+            };
+            
+            window.closeSearchModalFunc = closeSearchModalFunc;
+            
+            // ========== PAYMENT METHOD TOGGLE WITH TRANSACTION ID FIELD ==========
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            const easypaisaDetails = document.querySelector('.easypaisa-details');
+            const transactionIdContainer = document.getElementById('transaction-id-container');
+            const transactionIdInput = document.getElementById('order-transaction-id');
+            
+            function updateTransactionIdField(method) {
+                if (method === 'easypaisa') {
+                    if (transactionIdContainer) {
+                        transactionIdContainer.style.display = 'block';
+                    }
+                    if (transactionIdInput) {
+                        transactionIdInput.required = true;
+                    }
+                } else {
+                    if (transactionIdContainer) {
+                        transactionIdContainer.style.display = 'none';
+                    }
+                    if (transactionIdInput) {
+                        transactionIdInput.required = false;
+                        transactionIdInput.value = '';
+                    }
+                }
+            }
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const method = this.dataset.method;
+                    
+                    if (easypaisaDetails) {
+                        easypaisaDetails.style.display = method === 'easypaisa' ? 'block' : 'none';
+                    }
+                    
+                    updateTransactionIdField(method);
+                });
+            });
+            
+            updateTransactionIdField('cod');
+            if (easypaisaDetails) easypaisaDetails.style.display = 'none';
+        });
+    </script>
+    <!-- Chatbot Styles and Script -->
+    <link rel="stylesheet" href="chatbot.css">
+    <script src="chatbot.js"></script>
+</body>
+</html>

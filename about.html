@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Adnan deals — Your Trusted Online Shopping Partner in Pakistan">
+    <meta name="theme-color" content="#1e3a8a">
+    
+    <title>About Us - Adnan Deals</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chatbot.css">
+    
+    <style>
+        /* About Page Specific Styles */
+        .about-hero {
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .about-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .about-hero p {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+        
+        /* Company Info Section */
+        .company-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+            align-items: center;
+        }
+        
+        .company-text h2 {
+            font-size: 1.8rem;
+            color: #1e293b;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .company-text h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 3px;
+        }
+        
+        .company-text p {
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .company-image {
+            text-align: center;
+        }
+        
+        .company-image img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* Mission & Vision */
+        .mission-vision {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .mission-card, .vision-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .mission-card:hover, .vision-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .mission-card i, .vision-card i {
+            font-size: 50px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        .mission-card h3, .vision-card h3 {
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+        
+        .mission-card p, .vision-card p {
+            color: #475569;
+            line-height: 1.6;
+        }
+        
+        /* Team Section */
+        .team-section {
+            margin-bottom: 60px;
+        }
+        
+        .team-section h2 {
+            text-align: center;
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .team-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            border-radius: 3px;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .team-card {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .team-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            border: 4px solid #f97316;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .team-card h3 {
+            font-size: 1.3rem;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        
+        .team-role {
+            color: #f97316;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .team-bio {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Values Section */
+        .values-section {
+            background: #f8fafc;
+            padding: 50px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .values-section h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            color: #1e293b;
+            margin-bottom: 30px;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+        
+        .value-item {
+            text-align: center;
+        }
+        
+        .value-item i {
+            font-size: 40px;
+            background: linear-gradient(135deg, #1e3a8a, #f97316);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        
+        .value-item h4 {
+            font-size: 1.1rem;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        
+        .value-item p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .company-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .mission-vision {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .values-section {
+                padding: 30px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .team-img {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-container container">
+            <div class="menu-icon" id="menu-icon">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            
+            <a href="index.html" class="logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" class="logo-img" onerror="this.src='https://via.placeholder.com/150x50?text=Adnan+Deals'">
+                <span class="logo-text">Adnan Deals</span>
+            </a>
+            
+            <div class="desktop-search">
+                <div class="search-wrapper">
+                    <input type="text" placeholder="Search products... 🔍" id="desktop-search-input">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <div class="search-suggestions"></div>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-icon-mobile" id="search-icon-mobile">
+                    <i class="fa-solid fa-search"></i>
+                </div>
+                <div class="cart-icon" id="cart-icon">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count">0</span>
+                </div>
+                <div class="user-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MOBILE SIDEBAR (FULL) ==================== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="mobile-sidebar" id="mobile-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="assets/images/logo.png" alt="Adnan Deals" onerror="this.src='https://via.placeholder.com/40x40?text=AD'">
+                <h3>Adnan Deals</h3>
+            </div>
+            <i class="fa-solid fa-xmark close-sidebar" id="close-sidebar"></i>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="index.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="about.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>About Us</span>
+            </a>
+            <a href="track-order.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Track Order</span>
+            </a>
+            <a href="contact.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-headset"></i>
+                <span>Contact Us</span>
+            </a>
+            <a href="terms.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Terms & Condition</span>
+            </a>
+            <a href="privacy.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-lock"></i>
+                <span>Privacy Policy</span>
+            </a>
+            <a href="return.html" class="sidebar-menu-item">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Return Policy</span>
+            </a>
+            <a href="#" class="sidebar-menu-item" id="sidebar-all-products">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>All Products</span>
+            </a>
+            <a href="#" class="sidebar-menu-item">
+                <i class="fa-solid fa-tag"></i>
+                <span>Offers</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-categories">
+            <div class="sidebar-category-title">
+                <i class="fa-solid fa-grid-2"></i> Shop by Category
+            </div>
+            <div id="sidebar-categories-list">
+                <!-- Categories will be injected -->
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div><i class="fa-solid fa-phone"></i> 0332 4046775</div>
+            <div><i class="fa-brands fa-whatsapp"></i> 0332 4046775</div>
+            <div><i class="fa-regular fa-envelope"></i> adnansdeals@gmail.com</div>
+            <hr style="margin: 10px 0; border-color: #e2e8f0;">
+            <div><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</div>
+            <div><i class="fa-solid fa-user"></i> Naveed Ullah</div>
+        </div>
+    </div>
+
+   <!-- Dark Mode Toggle Button -->
+<button class="dark-mode-toggle" id="dark-mode-toggle">
+    <i class="fa-solid fa-moon"></i>
+</button>
+
+<!-- Chatbot Button -->
+<div class="chatbot-button" id="chatbot-button">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/923324046775?text=Assalamu%20Alaikum!..." 
+   class="whatsapp-float" target="_blank">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+    <!-- ==================== ABOUT HERO SECTION ==================== -->
+    <section class="about-hero">
+        <h1>About Adnan Deals</h1>
+        <p>🛡️ Adnan Deals — Your Trusted Online Shopping Partner in Pakistan 🇵🇰</p>
+    </section>
+
+    <!-- ==================== ABOUT CONTENT ==================== -->
+    <div class="about-container">
+        
+        <!-- Company Info -->
+        <div class="company-info">
+            <div class="company-text">
+                <h2>Who We Are</h2>
+                <p>➤ Adnan Deals is Pakistan’s premier online shopping destination, built on the foundation of quality and affordability. We are dedicated to bringing you top-tier products at competitive prices, firmly believing that everyone deserves excellence without the premium price tag.</p>
+                <p>➤ Born from a passion to transform how Pakistan shops online, we have rapidly grown into one of the nation's most trusted e-commerce names. At Adnan Deals, we don’t just sell products; we deliver an experience rooted in quality and a promise of total customer satisfaction.</p>
+                <p>➤ Experience the ultimate convenience with our extensive collection. From cutting-edge Electronics and trendy Clothing to essential Mobile Accessories, Books, Toys, and Games—discover premium Men’s Fashion and more, all curated under one digital roof.</p>
+            </div>
+            <div class="company-image">
+                <img src="assets/images/about-company.jpg" alt="Adnan Deals Office" onerror="this.src='https://via.placeholder.com/500x400?text=Adnan+Deals'">
+            </div>
+        </div>
+        
+        <!-- Mission & Vision -->
+        <div class="mission-vision">
+            <div class="mission-card">
+                <i class="fa-solid fa-bullseye"></i>
+                <h3>Our Mission</h3>
+                <p>To redefine the online shopping experience in Pakistan by delivering premium quality products and exceptional service at unbeatable prices.</p>
+            </div>
+            <div class="vision-card">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Our Vision</h3>
+                <p>To be Pakistan's premier online shopping destination, setting unmatched standards in e-commerce excellence and trust.</p>
+            </div>
+        </div>
+        
+        <!-- Team Section -->
+        <div class="team-section">
+            <h2>Meet Our Team</h2>
+            <div class="team-grid">
+                
+                <!-- Team Member 1: CEO / Owner -->
+                <div class="team-card">
+                    <img src="assets/images/team-ceo.jpg" alt="CEO" class="team-img" onerror="this.src='https://via.placeholder.com/150x150?text=CEO'">
+                    <h3>Adnan Khan</h3>
+                    <div class="team-role">Founder & CEO</div>
+                    <div class="team-bio">A dedicated e-commerce visionary with 10 years of industry leadership. Driven by a passion for quality, I am committed to making Adnan Deals the gold standard for online shopping in Pakistan.</div>
+                </div>
+                
+                <!-- Team Member 2: Manager -->
+                <div class="team-card">
+                    <img src="assets/images/team-manager.jpg" alt="Manager" class="team-img" onerror="this.src='https://via.placeholder.com/150x150?text=Manager'">
+                    <h3>Muntazir Afridi</h3>
+                    <div class="team-role">Co Manager</div>
+                    <div class="team-bio">Our focus is on operational excellence, ensuring seamless processing and lightning-fast deliveries across Pakistan. We are dedicated to customer satisfaction and rigorous quality control at every step.</div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Our Values -->
+        <div class="values-section">
+            <h2>Our Core Values</h2>
+            <div class="values-grid">
+                <div class="value-item">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <h4>Customer First</h4>
+                    <p>Our customers are at the heart of everything we do</p>
+                </div>
+                <div class="value-item">
+                    <i class="fa-solid fa-shield-alt"></i>
+                    <h4>Quality Assurance</h4>
+                    <p>We ensure only the best products reach our customers</p>
+                </div>
+                <div class="value-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <h4>Fast Delivery</h4>
+                    <p>Quick and reliable delivery across Pakistan</p>
+                </div>
+                <div class="value-item">
+                    <i class="fa-solid fa-headset"></i>
+                    <h4>24/7 Support</h4>
+                    <p>Always here to help with any questions</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-store"></i> Adnan Deals</h3>
+                <p>Your trusted online shopping partner offering quality products at competitive prices with fast delivery across Pakistan.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/profile.php?id=61579342658528" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="https://www.youtube.com/@pawhaven_wild" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-link"></i> Quick Links</h3>
+                <ul>
+                    <li><a href="about.html"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
+                    <li><a href="track-order.html"><i class="fa-solid fa-chevron-right"></i> Track Order</a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+                    <li><a href="privacy.html"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
+                    <li><a href="terms.html"><i class="fa-solid fa-chevron-right"></i> Terms & Conditions</a></li>
+                    <li><a href="return.html"><i class="fa-solid fa-chevron-right"></i> Return Policy</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-address-card"></i> Contact Info</h3>
+                <ul>
+                    <li><i class="fa-solid fa-phone"></i> <a href="tel:03324046775">0332 4046775</a></li>
+                    <li><i class="fa-brands fa-whatsapp"></i> <a href="https://wa.me/923324046775" target="_blank">WhatsApp: 0332 4046775</a></li>
+                    <li><i class="fa-regular fa-envelope"></i> <a href="mailto:adnansdeals@gmail.com">adnansdeals@gmail.com</a></li>
+                    <li><i class="fa-solid fa-location-dot"></i> Pakistan</li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-credit-card"></i> Payment Methods</h3>
+                <ul>
+                    <li><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery (COD)</li>
+                    <li><i class="fa-solid fa-mobile-alt"></i> EasyPaisa: 0334 8006033</li>
+                    <li><i class="fa-solid fa-user"></i> Account: Naveed Ullah</li>
+                </ul>
+                <div class="payment-icons" style="margin-top: 15px;">
+                    <i class="fa-brands fa-cc-visa"></i>
+                    <i class="fa-brands fa-cc-mastercard"></i>
+                    <i class="fa-solid fa-mobile-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Adnan Deals. All Rights Reserved. | Designed with <i class="fa-solid fa-heart" style="color: #f97316;"></i> for Pakistan</p>
+        </div>
+    </footer>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div class="cart-overlay"></div>
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3>
+            <i class="fa-solid fa-xmark close-cart"></i>
+        </div>
+        <div class="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total:</span><span>₨ 0</span></div>
+            <div class="payment-methods">
+                <h4><i class="fa-solid fa-credit-card"></i> Payment Method</h4>
+                <div class="payment-option selected" data-method="cod">
+                    <i class="fa-solid fa-money-bill-wave"></i><span>Cash on Delivery (COD)</span>
+                </div>
+                <div class="payment-option" data-method="easypaisa">
+                    <i class="fa-solid fa-mobile-alt"></i><span>EasyPaisa</span>
+                </div>
+                <div class="easypaisa-details" style="display: none;">
+                    <small>📞 Send payment to: <strong>0334 8006033</strong> (Naveed Ullah)</small>
+                </div>
+            </div>
+            <div class="order-form">
+                <input type="text" id="order-name" placeholder="Full Name *">
+                <input type="tel" id="order-phone" placeholder="Phone Number *">
+                <input type="tel" id="order-whatsapp" placeholder="WhatsApp Number (Optional)">
+                <input type="text" id="order-city" placeholder="City *">
+                <textarea id="order-address" placeholder="Complete Address *" rows="2"></textarea>
+                <input type="text" id="order-landmark" placeholder="Landmark *">
+                <div id="transaction-id-container" class="transaction-id-field" style="display: none;">
+                    <input type="text" id="order-transaction-id" placeholder="EasyPaisa Transaction ID *">
+                </div>
+            </div>
+            <button class="place-order-btn"><i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE SEARCH MODAL ==================== -->
+    <div class="search-modal">
+        <div class="search-modal-header">
+            <h3><i class="fa-solid fa-search"></i> Search Products</h3>
+            <i class="fa-solid fa-xmark close-search"></i>
+        </div>
+        <input type="text" class="search-modal-input" placeholder="What are you looking for?">
+        <div class="search-modal-results"></div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="chatbot.js"></script>
+    
+    <script>
+        // Sidebar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuIcon = document.getElementById('menu-icon');
+            const sidebar = document.getElementById('mobile-sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            const closeSidebar = document.getElementById('close-sidebar');
+            
+            function openSidebar() {
+                sidebar.classList.add('active');
+                sidebarOverlay.classList.add('active');
+                document.body.classList.add('sidebar-open');
+            }
+            
+            function closeSidebarFunc() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.classList.remove('sidebar-open');
+            }
+            
+            if (menuIcon) menuIcon.addEventListener('click', openSidebar);
+            if (closeSidebar) closeSidebar.addEventListener('click', closeSidebarFunc);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebarFunc);
+            
+            // Update sidebar categories
+            function updateSidebarCategories() {
+                const sidebarCategoriesList = document.getElementById('sidebar-categories-list');
+                if (sidebarCategoriesList && window.CONFIG && window.CONFIG.categories) {
+                    sidebarCategoriesList.innerHTML = window.CONFIG.categories.filter(function(cat) { return cat.id !== 'Hot Selling / Offers'; }).map(cat => `
+                        <a href="index.html" class="sidebar-category-item" data-category="${cat.id}">
+                            <i class="${cat.icon}"></i>
+                            <span>${cat.name}</span>
+                        </a>
+                    `).join('');
+                }
+            }
+            
+            setTimeout(updateSidebarCategories, 500);
+        });
+    </script>
+</body>
+</html>
